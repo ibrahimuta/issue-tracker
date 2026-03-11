@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-signup',
@@ -140,13 +141,14 @@ export class SignupComponent {
   loading = false;
   showPassword = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router, private toast: ToastService) {}
 
   onSubmit() {
     this.loading = true;
     this.error = '';
     this.authService.signup(this.email, this.password, this.displayName).subscribe({
       next: () => {
+        this.toast.success('Account created!');
         this.router.navigate(['/projects']);
       },
       error: (err) => {

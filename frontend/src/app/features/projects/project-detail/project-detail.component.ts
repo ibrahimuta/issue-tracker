@@ -5,6 +5,7 @@ import { ProjectService, ProjectDto } from '../../../core/services/project.servi
 import { IssueService, IssueDto } from '../../../core/services/issue.service';
 import { WebSocketService } from '../../../core/services/websocket.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -75,7 +76,10 @@ import { FormsModule } from '@angular/forms';
             </a>
           }
           @if (issues.length === 0) {
-            <p class="empty">No issues in this project yet.</p>
+            <div class="empty-state">
+              <div class="empty-icon">&#128203;</div>
+              <p>No issues in this project yet. Create one from the Issues page.</p>
+            </div>
           }
         </div>
       }
@@ -136,7 +140,12 @@ import { FormsModule } from '@angular/forms';
     .priority-critical { background: var(--priority-critical-bg); color: var(--priority-critical); font-weight: 700; }
 
     .assignee { color: var(--text-muted); font-size: 0.85rem; }
-    .empty { color: var(--text-faint); text-align: center; padding: 2rem; }
+    .empty-state {
+      text-align: center; padding: 2.5rem 2rem;
+      background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius-lg);
+    }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .empty-state p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
@@ -154,7 +163,8 @@ export class ProjectDetailComponent implements OnInit {
     private projectService: ProjectService,
     private issueService: IssueService,
     private wsService: WebSocketService,
-    public auth: AuthService
+    public auth: AuthService,
+    private toast: ToastService
   ) {}
 
   ngOnInit() {
@@ -188,6 +198,7 @@ export class ProjectDetailComponent implements OnInit {
     this.projectService.update(this.project.id, this.editName.trim()).subscribe(p => {
       this.project = p;
       this.editingName = false;
+      this.toast.success('Project renamed');
     });
   }
 
@@ -195,6 +206,7 @@ export class ProjectDetailComponent implements OnInit {
     if (!this.project) return;
     if (!confirm(`Delete "${this.project.name}"? All issues will be deleted.`)) return;
     this.projectService.delete(this.project.id).subscribe(() => {
+      this.toast.success('Project deleted');
       this.router.navigate(['/projects']);
     });
   }

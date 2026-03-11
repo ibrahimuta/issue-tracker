@@ -6,6 +6,7 @@ import { IssueService, IssueDto, IssueFilters } from '../../../core/services/iss
 import { ProjectService, ProjectDto } from '../../../core/services/project.service';
 import { UserService } from '../../../core/services/user.service';
 import { UserDto } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-issue-list',
@@ -129,7 +130,11 @@ import { UserDto } from '../../../core/services/auth.service';
             </a>
           }
           @if (issues.length === 0) {
-            <p class="empty">No issues found.</p>
+            <div class="empty-state">
+              <div class="empty-icon">&#128270;</div>
+              <h3>No issues found</h3>
+              <p>Try adjusting your filters or create a new issue.</p>
+            </div>
           }
         </div>
       }
@@ -200,7 +205,13 @@ import { UserDto } from '../../../core/services/auth.service';
 
     .assignee { color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; }
     .tag { background: #e8eaf6; color: #3f51b5; padding: 0.1rem 0.4rem; border-radius: 20px; font-size: 0.7rem; font-weight: 500; }
-    .empty { color: var(--text-faint); text-align: center; padding: 2rem; }
+    .empty-state {
+      text-align: center; padding: 3rem 2rem;
+      background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius-lg);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+    .empty-state h3 { margin: 0 0 0.25rem; color: var(--text); }
+    .empty-state p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
@@ -237,7 +248,8 @@ export class IssueListComponent implements OnInit {
     private issueService: IssueService,
     private projectService: ProjectService,
     private userService: UserService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private toast: ToastService
   ) {}
 
   ngOnInit() {
@@ -280,6 +292,7 @@ export class IssueListComponent implements OnInit {
       next: () => {
         this.newIssue = { title: '', description: '', priority: 'MEDIUM', projectId: this.newIssue.projectId };
         this.showCreate = false;
+        this.toast.success('Issue created');
         this.loadPage(this.currentPage);
       }
     });

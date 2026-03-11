@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ProjectService, ProjectDto } from '../../../core/services/project.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-project-list',
@@ -52,7 +53,12 @@ import { AuthService } from '../../../core/services/auth.service';
             </div>
           }
           @if (projects.length === 0) {
-            <p class="empty">No projects yet. Create one to get started.</p>
+            <div class="empty-state">
+              <div class="empty-icon">&#128193;</div>
+              <h3>No projects yet</h3>
+              <p>Create your first project to start tracking issues.</p>
+              <button class="btn-primary" (click)="showCreate = true">+ Create Project</button>
+            </div>
           }
         </div>
       }
@@ -93,7 +99,13 @@ import { AuthService } from '../../../core/services/auth.service';
     .btn-delete:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
     .owner { color: var(--text-muted); margin: 0; font-size: 0.9rem; }
     .date { color: var(--text-faint); margin: 0.25rem 0 0; font-size: 0.85rem; }
-    .empty { color: var(--text-faint); text-align: center; grid-column: 1 / -1; padding: 2rem; }
+    .empty-state {
+      grid-column: 1 / -1; text-align: center; padding: 3rem 2rem;
+      background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius-lg);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+    .empty-state h3 { margin: 0 0 0.25rem; color: var(--text); }
+    .empty-state p { margin: 0 0 1rem; color: var(--text-muted); font-size: 0.9rem; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
@@ -109,7 +121,7 @@ export class ProjectListComponent implements OnInit {
   currentPage = 0;
   totalPages = 0;
 
-  constructor(private projectService: ProjectService, public auth: AuthService) {}
+  constructor(private projectService: ProjectService, public auth: AuthService, private toast: ToastService) {}
 
   ngOnInit() {
     this.loadPage(0);
@@ -134,6 +146,7 @@ export class ProjectListComponent implements OnInit {
       next: () => {
         this.newProjectName = '';
         this.showCreate = false;
+        this.toast.success('Project created');
         this.loadPage(this.currentPage);
       }
     });
@@ -143,7 +156,10 @@ export class ProjectListComponent implements OnInit {
     event.stopPropagation();
     if (!confirm(`Delete project "${project.name}"? This will delete all its issues.`)) return;
     this.projectService.delete(project.id).subscribe({
-      next: () => this.loadPage(this.currentPage)
+      next: () => {
+        this.toast.success('Project deleted');
+        this.loadPage(this.currentPage);
+      }
     });
   }
 }

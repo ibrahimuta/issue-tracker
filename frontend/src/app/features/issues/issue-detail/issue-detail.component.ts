@@ -7,6 +7,7 @@ import { CommentService, CommentDto, ActivityLogDto } from '../../../core/servic
 import { UserService } from '../../../core/services/user.service';
 import { UserDto } from '../../../core/services/auth.service';
 import { WebSocketService } from '../../../core/services/websocket.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -251,7 +252,8 @@ export class IssueDetailComponent implements OnInit, OnDestroy {
     private issueService: IssueService,
     private commentService: CommentService,
     private userService: UserService,
-    private wsService: WebSocketService
+    private wsService: WebSocketService,
+    private toast: ToastService
   ) {}
 
   ngOnInit() {
@@ -309,6 +311,7 @@ export class IssueDetailComponent implements OnInit, OnDestroy {
       next: (updated) => {
         this.issue = updated;
         this.editing = false;
+        this.toast.success('Issue updated');
       }
     });
   }
@@ -319,6 +322,7 @@ export class IssueDetailComponent implements OnInit, OnDestroy {
       next: (comment) => {
         this.comments.push(comment);
         this.newComment = '';
+        this.toast.success('Comment added');
       }
     });
   }
@@ -328,6 +332,7 @@ export class IssueDetailComponent implements OnInit, OnDestroy {
     if (!confirm(`Delete issue "${this.issue.title}"?`)) return;
     const projectId = this.issue.projectId;
     this.issueService.delete(this.issue.id).subscribe(() => {
+      this.toast.success('Issue deleted');
       this.router.navigate(['/issues'], { queryParams: { projectId } });
     });
   }
