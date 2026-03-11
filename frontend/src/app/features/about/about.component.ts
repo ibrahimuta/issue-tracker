@@ -321,9 +321,9 @@ export class AboutComponent {
       icon: '\u{1F4C1}', title: 'Projects',
       items: [
         'Create, rename, and delete',
-        'Paginated list view',
+        'Kanban board with drag-and-drop',
         'Cascade delete (issues, comments, logs)',
-        'Owner tracking',
+        'Stats strip (open/progress/closed/critical)',
       ]
     },
     {
@@ -365,6 +365,11 @@ export class AboutComponent {
   ];
 
   changelog = [
+    {
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
+      title: 'Kanban board with drag-and-drop',
+      description: 'Drag-and-drop Kanban board on project detail page. Move issues between Open, In Progress, and Closed columns to update status instantly.'
+    },
     {
       type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
       title: 'UI polish & design system',

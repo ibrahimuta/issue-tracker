@@ -7,11 +7,12 @@ import { WebSocketService } from '../../../core/services/websocket.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { FormsModule } from '@angular/forms';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-project-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, DragDropModule],
   template: `
     <div class="container">
       @if (project) {
@@ -61,32 +62,84 @@ import { FormsModule } from '@angular/forms';
 
         <div class="issues-header">
           <h3>Issues</h3>
-          <a [routerLink]="['/issues']" [queryParams]="{projectId: project.id}" class="btn-primary">View All Issues</a>
+          <div class="header-actions">
+            <div class="view-toggle">
+              <button [class.active]="viewMode === 'list'" (click)="viewMode = 'list'" title="List view">&#9776;</button>
+              <button [class.active]="viewMode === 'board'" (click)="viewMode = 'board'" title="Board view">&#9638;</button>
+            </div>
+            <a [routerLink]="['/issues']" [queryParams]="{projectId: project.id}" class="btn-primary">View All Issues</a>
+          </div>
         </div>
 
-        <div class="issue-list">
-          @for (issue of issues; track issue.id) {
-            <a [routerLink]="['/issues', issue.id]" class="issue-row">
-              <span class="status-badge" [class]="issue.status.toLowerCase()">{{ issue.status }}</span>
-              <span class="title">{{ issue.title }}</span>
-              <span class="priority-pill" [class]="'priority-' + issue.priority.toLowerCase()">{{ issue.priority }}</span>
-              @if (issue.assignee) {
-                <span class="assignee">{{ issue.assignee.displayName }}</span>
-              }
-            </a>
-          }
-          @if (issues.length === 0) {
-            <div class="empty-state">
-              <div class="empty-icon">&#128203;</div>
-              <p>No issues in this project yet. Create one from the Issues page.</p>
-            </div>
-          }
-        </div>
+        <!-- List View -->
+        @if (viewMode === 'list') {
+          <div class="issue-list">
+            @for (issue of issues; track issue.id) {
+              <a [routerLink]="['/issues', issue.id]" class="issue-row">
+                <span class="status-badge" [class]="issue.status.toLowerCase()">{{ issue.status }}</span>
+                <span class="title">{{ issue.title }}</span>
+                <span class="priority-pill" [class]="'priority-' + issue.priority.toLowerCase()">{{ issue.priority }}</span>
+                @if (issue.assignee) {
+                  <span class="assignee">{{ issue.assignee.displayName }}</span>
+                }
+              </a>
+            }
+            @if (issues.length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon">&#128203;</div>
+                <p>No issues in this project yet. Create one from the Issues page.</p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Kanban Board View -->
+        @if (viewMode === 'board') {
+          <div class="board">
+            @for (col of columns; track col.status) {
+              <div class="board-column">
+                <div class="column-header" [class]="'col-' + col.status.toLowerCase()">
+                  <span class="column-title">{{ col.label }}</span>
+                  <span class="column-count">{{ getIssuesByStatus(col.status).length }}</span>
+                </div>
+                <div
+                  class="column-body"
+                  cdkDropList
+                  [cdkDropListData]="col.status"
+                  [id]="col.status"
+                  [cdkDropListConnectedTo]="columnIds"
+                  (cdkDropListDropped)="onDrop($event)">
+                  @for (issue of getIssuesByStatus(col.status); track issue.id) {
+                    <div class="board-card" cdkDrag [cdkDragData]="issue">
+                      <div class="card-top">
+                        <span class="priority-pill" [class]="'priority-' + issue.priority.toLowerCase()">{{ issue.priority }}</span>
+                        @if (issue.assignee) {
+                          <span class="card-avatar" [title]="issue.assignee.displayName">{{ issue.assignee.displayName.charAt(0).toUpperCase() }}</span>
+                        }
+                      </div>
+                      <a [routerLink]="['/issues', issue.id]" class="card-title">{{ issue.title }}</a>
+                      <div class="card-tags">
+                        @for (tag of issue.tags; track tag) {
+                          <span class="tag">{{ tag }}</span>
+                        }
+                      </div>
+                      <!-- Drag placeholder -->
+                      <div class="board-card-placeholder" *cdkDragPlaceholder></div>
+                    </div>
+                  }
+                  @if (getIssuesByStatus(col.status).length === 0) {
+                    <div class="column-empty">Drop issues here</div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
       }
     </div>
   `,
   styles: [`
-    .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
     .back-link { color: var(--primary); text-decoration: none; font-size: 0.9rem; }
     .back-link:hover { text-decoration: underline; }
     .project-header { margin-bottom: 1.5rem; }
@@ -118,7 +171,21 @@ import { FormsModule } from '@angular/forms';
 
     .issues-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     .issues-header h3 { margin: 0; }
+    .header-actions { display: flex; align-items: center; gap: 0.75rem; }
 
+    /* View toggle */
+    .view-toggle {
+      display: flex; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .view-toggle button {
+      padding: 0.35rem 0.6rem; border: none; background: var(--surface); cursor: pointer;
+      font-size: 1rem; color: var(--text-muted); transition: all 0.15s;
+    }
+    .view-toggle button:first-child { border-right: 1px solid var(--border); }
+    .view-toggle button.active { background: var(--primary); color: #fff; }
+    .view-toggle button:hover:not(.active) { background: #f0f0f0; }
+
+    /* List view */
     .issue-list { display: flex; flex-direction: column; gap: 0.5rem; }
     .issue-row {
       display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
@@ -146,6 +213,63 @@ import { FormsModule } from '@angular/forms';
     }
     .empty-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
     .empty-state p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Kanban Board */
+    .board { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; }
+    .board-column { flex: 1; min-width: 260px; display: flex; flex-direction: column; }
+    .column-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.65rem 0.75rem; border-radius: var(--radius-md) var(--radius-md) 0 0;
+      font-weight: 600; font-size: 0.85rem;
+    }
+    .col-open { background: var(--status-open-bg); color: var(--status-open); }
+    .col-in_progress { background: var(--status-progress-bg); color: var(--status-progress); }
+    .col-closed { background: var(--status-closed-bg); color: var(--status-closed); }
+    .column-count {
+      background: rgba(0,0,0,0.08); padding: 0.1rem 0.45rem; border-radius: 10px; font-size: 0.75rem;
+    }
+    .column-body {
+      flex: 1; background: #f4f5f7; border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      padding: 0.5rem; min-height: 200px; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .column-empty {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      color: var(--text-faint); font-size: 0.85rem; font-style: italic;
+      border: 2px dashed var(--border); border-radius: var(--radius-sm); min-height: 80px;
+    }
+
+    /* Board cards */
+    .board-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 0.75rem; cursor: grab; transition: box-shadow 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+    .board-card:hover { box-shadow: var(--shadow-md); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+    .card-avatar {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--primary);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 600;
+    }
+    .card-title { display: block; font-weight: 500; font-size: 0.85rem; color: var(--text); text-decoration: none; line-height: 1.3; }
+    .card-title:hover { color: var(--primary); }
+    .card-tags { display: flex; gap: 0.25rem; margin-top: 0.4rem; flex-wrap: wrap; }
+    .tag { background: #e8eaf6; color: #3f51b5; padding: 0.05rem 0.35rem; border-radius: 20px; font-size: 0.65rem; font-weight: 500; }
+
+    /* Drag states */
+    .cdk-drag-preview {
+      box-shadow: var(--shadow-lg); border-radius: var(--radius-md); opacity: 0.9;
+    }
+    .cdk-drag-animating { transition: transform 250ms cubic-bezier(0, 0, 0.2, 1); }
+    .board-card-placeholder {
+      background: var(--primary); opacity: 0.1; border-radius: var(--radius-md);
+      border: 2px dashed var(--primary); min-height: 60px;
+    }
+    .cdk-drop-list-dragging .board-card:not(.cdk-drag-placeholder) {
+      transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+    }
+
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
@@ -156,6 +280,15 @@ export class ProjectDetailComponent implements OnInit {
   issues: IssueDto[] = [];
   editingName = false;
   editName = '';
+  viewMode: 'list' | 'board' = 'board';
+
+  columns = [
+    { status: 'OPEN', label: 'Open' },
+    { status: 'IN_PROGRESS', label: 'In Progress' },
+    { status: 'CLOSED', label: 'Closed' }
+  ];
+
+  columnIds = ['OPEN', 'IN_PROGRESS', 'CLOSED'];
 
   constructor(
     private route: ActivatedRoute,
@@ -176,6 +309,40 @@ export class ProjectDetailComponent implements OnInit {
       this.wsService.watch<IssueDto>(`/topic/projects/${id}/issues`).subscribe(() => {
         this.loadIssues(id);
       });
+    });
+  }
+
+  getIssuesByStatus(status: string): IssueDto[] {
+    return this.issues.filter(i => i.status === status);
+  }
+
+  onDrop(event: CdkDragDrop<string>) {
+    const issue: IssueDto = event.item.data;
+    const newStatus = event.container.data;
+
+    if (issue.status === newStatus) return;
+
+    const oldStatus = issue.status;
+    issue.status = newStatus;
+
+    this.issueService.update(issue.id, {
+      title: issue.title,
+      description: issue.description,
+      status: newStatus,
+      priority: issue.priority,
+      assigneeId: issue.assignee?.id ?? null,
+      projectId: issue.projectId,
+      tags: issue.tags
+    }).subscribe({
+      next: (updated) => {
+        const idx = this.issues.findIndex(i => i.id === updated.id);
+        if (idx >= 0) this.issues[idx] = updated;
+        this.toast.success(`Moved to ${newStatus.replace('_', ' ')}`);
+      },
+      error: () => {
+        issue.status = oldStatus;
+        this.toast.error('Failed to update status');
+      }
     });
   }
 

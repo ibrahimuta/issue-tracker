@@ -31,7 +31,7 @@ Open **http://localhost:4200** and log in:
 ## What's Included
 
 - **Auth** — JWT signup/login, protected routes, ADMIN/USER roles
-- **Projects** — CRUD, rename, cascade delete (admin-only), pagination
+- **Projects** — CRUD, rename, cascade delete (admin-only), Kanban board with drag-and-drop
 - **Issues** — CRUD, status/priority/assignee/tags, server-side filtering (6 params), pagination, sorting
 - **Comments** — Threaded comments per issue with real-time updates
 - **Activity log** — Field-level change tracking (who changed what, old/new values)
@@ -101,7 +101,6 @@ See the in-app **[About page](http://localhost:4200/about)** for the full change
 ## If I Had 2 More Days
 
 - OAuth integration (Google/GitHub)
-- Drag-and-drop Kanban board
 - File attachments on issues (S3)
 - Email notifications on assignment/status changes
 - Full-text search with PostgreSQL tsvector + GIN
