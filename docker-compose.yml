@@ -33,7 +33,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "4201:80"
+      - "4200:80"
     depends_on:
       - backend
 

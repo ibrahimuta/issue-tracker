@@ -1,120 +1,127 @@
 # Issue Tracker MVP
 
-A full-stack Issue Tracker application with real-time updates and role-based access.
+Full-stack Issue Tracker with real-time updates, role-based access, and one-command startup.
 
-See the in-app **[About page](http://localhost:4201/about)** for the full feature list, changelog, and API reference.
-
-## Tech Stack
-
-| Layer      | Technology                              |
-|------------|-----------------------------------------|
-| Frontend   | Angular 20, TypeScript, STOMP.js        |
-| Backend    | Spring Boot 3.5 (Spring 6), Java 17     |
-| Database   | PostgreSQL 16                           |
-| Real-time  | WebSocket (STOMP over SockJS)           |
-| Container  | Docker + docker-compose                 |
-
-## Quick Start (Single Command)
+## Quick Start
 
 ```bash
 docker compose up --build
 ```
 
-This starts:
-- **PostgreSQL** on port 5432
-- **Backend API** on port 8080
-- **Frontend** on port 4201 (http://localhost:4201)
+Open **http://localhost:4200** and log in:
 
-### Seed Data
+| Email               | Password   | Role  |
+|---------------------|------------|-------|
+| admin@example.com   | password   | Admin |
+| alice@example.com   | password   | User  |
+| bob@example.com     | password   | User  |
 
-The app auto-seeds on first run with:
-- 3 users: `admin@example.com`, `alice@example.com`, `bob@example.com` (password: `password` for all — bcrypt hash)
-- 2 projects with sample issues
-- 5 tags: bug, feature, enhancement, documentation, urgent
+> **Port conflict?** Change `4200:80` in `docker-compose.yml` to any open port.
 
-### Local Development
+## Tech Stack
+
+| Layer     | Technology                           |
+|-----------|--------------------------------------|
+| Frontend  | Angular 20, TypeScript, STOMP.js     |
+| Backend   | Spring Boot 3.5 (Spring 6), Java 17  |
+| Database  | PostgreSQL 16                        |
+| Real-time | WebSocket (STOMP over SockJS)        |
+| Container | Docker + docker-compose              |
+
+## What's Included
+
+- **Auth** — JWT signup/login, protected routes, ADMIN/USER roles
+- **Projects** — CRUD, rename, cascade delete (admin-only), pagination
+- **Issues** — CRUD, status/priority/assignee/tags, server-side filtering (6 params), pagination, sorting
+- **Comments** — Threaded comments per issue with real-time updates
+- **Activity log** — Field-level change tracking (who changed what, old/new values)
+- **Real-time** — WebSocket broadcasting on issue/comment changes (no refresh needed)
+- **UI** — Branded auth pages, priority pills, stat strips, loading skeletons, toast notifications, timeline activity log
+- **Tests** — 16 passing (unit + integration), Bean Validation, global error handler
+- **Seed data** — 3 users, 2 projects, 14 issues, 5 tags
+
+See the in-app **[About page](http://localhost:4200/about)** for the full changelog, API reference, and quick start.
+
+## Architecture
+
+### Backend (Spring Boot 3.5)
+- **Layered**: Controller → Service → Repository (Spring Data JPA)
+- **Auth**: JWT (stateless sessions, BCrypt, 24h expiry) + Spring Security
+- **Real-time**: STOMP over SockJS — broadcasts on `/topic/issues/{id}` and `/topic/projects/{id}/issues`
+- **API**: RESTful, Spring Data `Pageable` for pagination, JPQL for multi-filter queries
+
+### Frontend (Angular 20)
+- **Standalone components** with lazy-loaded routes
+- **Signals** for reactive auth state
+- **Functional auth guard** and HTTP interceptor for JWT
+- **WebSocket client** for live issue/comment updates
+
+### Data Model: PostgreSQL (Relational)
+
+**Why relational?**
+- Natural FK relationships: users → projects → issues → comments/activity
+- ACID guarantees for concurrent issue updates
+- Robust indexing for filtered queries
+
+**Indexes:** B-tree on `issues.status`, `issues.priority`, `issues.assignee_id`, `issues.project_id`, `comments.issue_id`, `activity_log.issue_id`
+
+## API Endpoints
+
+| Method | Endpoint                     | Description               | Auth   |
+|--------|------------------------------|---------------------------|--------|
+| POST   | `/api/auth/signup`           | Register new user         | Public |
+| POST   | `/api/auth/login`            | Login, returns JWT        | Public |
+| GET    | `/api/projects`              | List projects (paginated) | Token  |
+| GET    | `/api/projects/:id`          | Get project by ID         | Token  |
+| POST   | `/api/projects`              | Create project            | Token  |
+| PUT    | `/api/projects/:id`          | Update project            | Token  |
+| DELETE | `/api/projects/:id`          | Delete project            | Admin  |
+| GET    | `/api/issues`                | List issues (filtered)    | Token  |
+| GET    | `/api/issues/:id`            | Get issue by ID           | Token  |
+| POST   | `/api/issues`                | Create issue              | Token  |
+| PUT    | `/api/issues/:id`            | Update issue              | Token  |
+| DELETE | `/api/issues/:id`            | Delete issue              | Token  |
+| GET    | `/api/issues/:id/comments`   | List comments             | Token  |
+| POST   | `/api/issues/:id/comments`   | Add comment               | Token  |
+| GET    | `/api/issues/:id/activity`   | Activity log              | Token  |
+| GET    | `/api/tags`                  | List all tags             | Token  |
+| GET    | `/api/users`                 | List all users            | Token  |
+| GET    | `/api/users/me`              | Get current user          | Token  |
+
+**Filters:** `?status=OPEN&priority=HIGH&assigneeId=1&tag=bug&search=auth&sort=createdAt,desc&page=0&size=20`
+
+## Trade-offs
+
+- **JWT in localStorage** vs httpOnly cookies — simpler, but XSS-vulnerable; production should use httpOnly cookies + CSRF
+- **LIKE-based text search** vs full-text — adequate for MVP; would use PostgreSQL tsvector + GIN at scale
+- **Hibernate ddl-auto=update** vs migrations — faster dev; production needs Flyway/Liquibase
+- **In-memory STOMP broker** vs external — no extra infra; would use RabbitMQ/Redis for horizontal scaling
+- **H2 for tests** vs Testcontainers — faster execution, but misses Postgres-specific behavior
+
+## If I Had 2 More Days
+
+- OAuth integration (Google/GitHub)
+- Drag-and-drop Kanban board
+- File attachments on issues (S3)
+- Email notifications on assignment/status changes
+- Full-text search with PostgreSQL tsvector + GIN
+- Flyway migrations instead of ddl-auto
+- Testcontainers for integration tests
+- E2E tests with Playwright
+- CI/CD pipeline with GitHub Actions
+- Rate limiting and input sanitization
+
+## Local Development (Without Docker)
 
 ```bash
-# Terminal 1: Start PostgreSQL
+# Terminal 1: PostgreSQL
 docker compose up db
 
 # Terminal 2: Backend
 cd backend && mvn spring-boot:run
 
 # Terminal 3: Frontend (proxies /api to :8080)
-cd frontend && npm start
+cd frontend && nvm use 22 && npm install && npm start
 ```
 
-Frontend: http://localhost:4200 | Backend API: http://localhost:8080
-
-## Architecture
-
-### Backend (Spring Boot 3.5)
-- **Layered**: Controller → Service → Repository (Spring Data JPA)
-- **Auth**: JWT-based (signup/login), Spring Security with stateless sessions
-- **Real-time**: STOMP over SockJS — broadcasts on issue/comment changes
-- **API**: RESTful, Spring Data `Pageable` for pagination, JPQL for filtered queries
-
-### Frontend (Angular 20)
-- **Standalone components** with lazy-loaded routes
-- **Signals** for auth state management
-- **Functional auth guard** and HTTP interceptor for JWT
-- **WebSocket client** for live issue updates
-
-### Data Model Choice: PostgreSQL (Relational)
-
-**Why relational?**
-- Natural relationships: users → projects → issues → comments/activity
-- Strong ACID guarantees for concurrent issue updates
-- Robust indexing for filtered queries (status, priority, assignee, text search)
-
-**Indexing strategy:**
-- B-tree indexes on `issues.status`, `issues.priority`, `issues.assignee_id`, `issues.project_id`
-- B-tree indexes on `comments.issue_id`, `activity_log.issue_id`
-- LIKE-based text search on `issues.title` (adequate for MVP; would use GIN/tsvector for scale)
-
-## API Endpoints
-
-| Method | Endpoint                          | Description                    |
-|--------|-----------------------------------|--------------------------------|
-| POST   | `/api/auth/signup`                | Register new user              |
-| POST   | `/api/auth/login`                 | Login, returns JWT             |
-| GET    | `/api/projects`                   | List projects (paginated)      |
-| GET    | `/api/projects/:id`               | Get project by ID              |
-| POST   | `/api/projects`                   | Create project                 |
-| PUT    | `/api/projects/:id`               | Update project                 |
-| DELETE | `/api/projects/:id`               | Delete project                 |
-| GET    | `/api/issues`                     | List issues (filtered, paged)  |
-| GET    | `/api/issues/:id`                 | Get issue by ID                |
-| POST   | `/api/issues`                     | Create issue                   |
-| PUT    | `/api/issues/:id`                 | Update issue                   |
-| DELETE | `/api/issues/:id`                 | Delete issue                   |
-| GET    | `/api/issues/:id/comments`        | List comments for issue        |
-| POST   | `/api/issues/:id/comments`        | Add comment                    |
-| GET    | `/api/issues/:id/activity`        | Get activity log                |
-| GET    | `/api/tags`                       | List all tags                  |
-| GET    | `/api/users`                      | List all users                 |
-| GET    | `/api/users/me`                   | Get current user               |
-
-**Issue filters**: `?status=OPEN&priority=HIGH&assigneeId=1&tag=bug&search=auth&sort=createdAt,desc&page=0&size=20`
-
-## Trade-offs
-
-- **JWT in localStorage** vs httpOnly cookies: Simpler implementation, but XSS-vulnerable. For production, use httpOnly cookies with CSRF protection.
-- **LIKE-based text search** vs full-text search: Simpler to implement, works for MVP scale. Would switch to PostgreSQL tsvector + GIN index for larger datasets.
-- **Hibernate ddl-auto=update** vs migrations: Faster for development. Production should use Flyway/Liquibase for versioned migrations.
-- **In-memory STOMP broker** vs external broker: Simple, no extra infrastructure. Would use RabbitMQ/Redis for horizontal scaling.
-- **H2 for tests** vs Testcontainers: Faster test execution, but doesn't catch Postgres-specific behavior.
-
-## If I Had 2 More Days
-
-- **OAuth integration** (Google/GitHub) as alternative login
-- **Drag-and-drop Kanban board** for visual issue management
-- **File attachments** on issues using S3-compatible storage
-- **Email notifications** on issue assignment/status changes
-- **Full-text search** with PostgreSQL tsvector and GIN indexes
-- **Flyway migrations** instead of ddl-auto for production-grade schema management
-- **Testcontainers** for integration tests against real PostgreSQL
-- **E2E tests** with Playwright/Cypress
-- **CI/CD pipeline** with GitHub Actions
-- **Rate limiting** and input sanitization for production hardening
+Frontend: http://localhost:4200 | Backend: http://localhost:8080

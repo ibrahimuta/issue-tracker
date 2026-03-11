@@ -407,7 +407,7 @@ export class AboutComponent {
 
   quickStart = [
     { title: 'Clone and start', cmd: 'docker compose up --build' },
-    { title: 'Open the app', cmd: 'http://localhost:4201' },
+    { title: 'Open the app', cmd: 'http://localhost:4200' },
     { title: 'Login with seed data', cmd: 'admin@example.com / password' },
   ];
 }
