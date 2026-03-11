@@ -11,6 +11,7 @@ import { AuthService } from './core/services/auth.service';
     <nav class="navbar">
       <a routerLink="/projects" class="brand">Issue Tracker</a>
       <div class="nav-links">
+        <a routerLink="/about">About</a>
         @if (auth.isLoggedIn()) {
           <a routerLink="/projects">Projects</a>
           <a routerLink="/issues">Issues</a>
