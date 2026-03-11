@@ -2,7 +2,7 @@
 
 ## Setup
 
-Requires JDK 17 and a running PostgreSQL instance (or use `podman compose up db`).
+Requires JDK 17 and a running PostgreSQL instance (or use `docker compose up db`).
 
 ```bash
 mvn spring-boot:run    # Dev server at http://localhost:8080

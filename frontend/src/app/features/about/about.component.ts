@@ -295,7 +295,7 @@ export class AboutComponent {
     { icon: '\u{1F343}', name: 'Spring Boot 3.5', detail: 'Spring 6, Java 17' },
     { icon: '\u{1F418}', name: 'PostgreSQL 16', detail: 'Relational, indexed' },
     { icon: '\u26A1', name: 'WebSocket', detail: 'STOMP real-time' },
-    { icon: '\u{1F433}', name: 'Podman', detail: 'docker-compose' },
+    { icon: '\u{1F433}', name: 'Docker', detail: 'docker-compose' },
   ];
 
   stats = [
@@ -383,7 +383,7 @@ export class AboutComponent {
     {
       type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
       title: 'Initial MVP release',
-      description: 'Full-stack issue tracker with Angular 20, Spring Boot 3.5, PostgreSQL 16, JWT auth, WebSocket, filters, comments, activity log, and Podman compose.'
+      description: 'Full-stack issue tracker with Angular 20, Spring Boot 3.5, PostgreSQL 16, JWT auth, WebSocket, filters, comments, activity log, and Docker compose.'
     },
   ];
 
@@ -406,7 +406,7 @@ export class AboutComponent {
   ];
 
   quickStart = [
-    { title: 'Clone and start', cmd: 'podman compose up --build' },
+    { title: 'Clone and start', cmd: 'docker compose up --build' },
     { title: 'Open the app', cmd: 'http://localhost:4201' },
     { title: 'Login with seed data', cmd: 'admin@example.com / password' },
   ];

@@ -12,12 +12,12 @@ See the in-app **[About page](http://localhost:4201/about)** for the full featur
 | Backend    | Spring Boot 3.5 (Spring 6), Java 17     |
 | Database   | PostgreSQL 16                           |
 | Real-time  | WebSocket (STOMP over SockJS)           |
-| Container  | Podman + docker-compose                 |
+| Container  | Docker + docker-compose                 |
 
 ## Quick Start (Single Command)
 
 ```bash
-podman compose up --build
+docker compose up --build
 ```
 
 This starts:
@@ -36,7 +36,7 @@ The app auto-seeds on first run with:
 
 ```bash
 # Terminal 1: Start PostgreSQL
-podman compose up db
+docker compose up db
 
 # Terminal 2: Backend
 cd backend && mvn spring-boot:run
