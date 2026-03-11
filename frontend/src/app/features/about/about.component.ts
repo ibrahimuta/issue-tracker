@@ -367,18 +367,18 @@ export class AboutComponent {
   changelog = [
     {
       type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
+      title: 'UI polish & design system',
+      description: 'Branded login/signup with split-screen gradient hero, CSS design tokens, priority pills, loading skeletons, filter bar card, project stat strip, activity timeline, and comment avatars.'
+    },
+    {
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
       title: 'Delete & rename UI, role-based access',
-      description: 'Added delete/rename buttons for projects and issues, ADMIN-only project deletion, cascade delete, tag API, and project selector on issue create.'
+      description: 'Delete/rename for projects and issues, ADMIN-only project deletion, cascade delete, tag API, and project selector on issue create.'
     },
     {
       type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
       title: 'Public About page',
-      description: 'Added a public /about route with full feature overview, changelog, and API reference.'
-    },
-    {
-      type: 'infra', tag: 'Infra', date: 'Mar 11, 2026',
-      title: 'Documentation & release notes',
-      description: 'Added frontend/backend READMEs, features.md gap analysis, and RELEASE_NOTES.md.'
+      description: 'Public /about route with feature overview, changelog timeline, API reference table, and quick start guide.'
     },
     {
       type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',

@@ -19,34 +19,54 @@ import { UserDto } from '../../../core/services/auth.service';
       </div>
 
       <!-- Filters -->
-      <div class="filters">
-        <input [(ngModel)]="filters.search" placeholder="Search titles..." (input)="onFilterChange()" />
-        <select [(ngModel)]="filters.status" (change)="onFilterChange()">
-          <option value="">All Statuses</option>
-          <option value="OPEN">Open</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="CLOSED">Closed</option>
-        </select>
-        <select [(ngModel)]="filters.priority" (change)="onFilterChange()">
-          <option value="">All Priorities</option>
-          <option value="LOW">Low</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="HIGH">High</option>
-          <option value="CRITICAL">Critical</option>
-        </select>
-        <select [(ngModel)]="assigneeFilter" (change)="onAssigneeChange()">
-          <option value="">All Assignees</option>
-          @for (user of users; track user.id) {
-            <option [value]="user.id">{{ user.displayName }}</option>
-          }
-        </select>
-        <input [(ngModel)]="filters.tag" placeholder="Tag..." (input)="onFilterChange()" />
-        <select [(ngModel)]="filters.sort" (change)="onFilterChange()">
-          <option value="createdAt,desc">Newest</option>
-          <option value="createdAt,asc">Oldest</option>
-          <option value="priority,desc">Priority (High→Low)</option>
-          <option value="updatedAt,desc">Recently Updated</option>
-        </select>
+      <div class="filter-card">
+        <div class="filter-row">
+          <div class="filter-group search-group">
+            <label>Search</label>
+            <input [(ngModel)]="filters.search" placeholder="Search titles..." (input)="onFilterChange()" />
+          </div>
+          <div class="filter-group">
+            <label>Status</label>
+            <select [(ngModel)]="filters.status" (change)="onFilterChange()">
+              <option value="">All</option>
+              <option value="OPEN">Open</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Priority</label>
+            <select [(ngModel)]="filters.priority" (change)="onFilterChange()">
+              <option value="">All</option>
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="CRITICAL">Critical</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Assignee</label>
+            <select [(ngModel)]="assigneeFilter" (change)="onAssigneeChange()">
+              <option value="">All</option>
+              @for (user of users; track user.id) {
+                <option [value]="user.id">{{ user.displayName }}</option>
+              }
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Tag</label>
+            <input [(ngModel)]="filters.tag" placeholder="e.g. bug" (input)="onFilterChange()" />
+          </div>
+          <div class="filter-group">
+            <label>Sort</label>
+            <select [(ngModel)]="filters.sort" (change)="onFilterChange()">
+              <option value="createdAt,desc">Newest</option>
+              <option value="createdAt,asc">Oldest</option>
+              <option value="priority,desc">Priority (High-Low)</option>
+              <option value="updatedAt,desc">Recently Updated</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       @if (showCreate) {
@@ -74,27 +94,45 @@ import { UserDto } from '../../../core/services/auth.service';
         </div>
       }
 
-      <div class="issue-list">
-        @for (issue of issues; track issue.id) {
-          <a [routerLink]="['/issues', issue.id]" class="issue-row">
-            <span class="status-badge" [class]="issue.status.toLowerCase()">{{ issue.status.replace('_', ' ') }}</span>
-            <div class="issue-info">
-              <span class="title">{{ issue.title }}</span>
-              <span class="project-name">{{ issue.projectName }}</span>
+      <!-- Loading skeleton -->
+      @if (loading) {
+        <div class="issue-list">
+          @for (i of [1,2,3,4,5]; track i) {
+            <div class="issue-row skeleton-row">
+              <span class="skeleton" style="width:70px;height:22px"></span>
+              <div class="issue-info">
+                <span class="skeleton" style="width:60%;height:16px"></span>
+                <span class="skeleton" style="width:30%;height:12px;margin-top:4px"></span>
+              </div>
+              <span class="skeleton" style="width:55px;height:20px"></span>
             </div>
-            <span class="priority" [class]="issue.priority.toLowerCase()">{{ issue.priority }}</span>
-            @if (issue.assignee) {
-              <span class="assignee">{{ issue.assignee.displayName }}</span>
-            }
-            @for (tag of issue.tags; track tag) {
-              <span class="tag">{{ tag }}</span>
-            }
-          </a>
-        }
-        @if (issues.length === 0 && !loading) {
-          <p class="empty">No issues found.</p>
-        }
-      </div>
+          }
+        </div>
+      }
+
+      @if (!loading) {
+        <div class="issue-list">
+          @for (issue of issues; track issue.id) {
+            <a [routerLink]="['/issues', issue.id]" class="issue-row">
+              <span class="status-badge" [class]="issue.status.toLowerCase()">{{ issue.status.replace('_', ' ') }}</span>
+              <div class="issue-info">
+                <span class="title">{{ issue.title }}</span>
+                <span class="project-name">{{ issue.projectName }}</span>
+              </div>
+              <span class="priority-pill" [class]="'priority-' + issue.priority.toLowerCase()">{{ issue.priority }}</span>
+              @if (issue.assignee) {
+                <span class="assignee">{{ issue.assignee.displayName }}</span>
+              }
+              @for (tag of issue.tags; track tag) {
+                <span class="tag">{{ tag }}</span>
+              }
+            </a>
+          }
+          @if (issues.length === 0) {
+            <p class="empty">No issues found.</p>
+          }
+        </div>
+      }
 
       @if (totalPages > 1) {
         <div class="pagination">
@@ -108,34 +146,65 @@ import { UserDto } from '../../../core/services/auth.service';
   styles: [`
     .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .filters { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .filters input, .filters select { padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; }
-    .filters input { flex: 1; min-width: 150px; }
-    .create-form { padding: 1rem; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .create-form input, .create-form textarea, .create-form select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+    .header h2 { margin: 0; }
+
+    /* Filter card */
+    .filter-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 1rem 1.25rem; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);
+    }
+    .filter-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; }
+    .filter-group { display: flex; flex-direction: column; gap: 0.25rem; }
+    .filter-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .filter-group input, .filter-group select {
+      padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 0.85rem; background: var(--surface); transition: border-color 0.2s;
+    }
+    .filter-group input:focus, .filter-group select:focus { outline: none; border-color: var(--primary); }
+    .search-group { flex: 1; min-width: 160px; }
+    .search-group input { width: 100%; }
+
+    /* Create form */
+    .create-form { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; background: var(--surface); }
+    .create-form input, .create-form textarea, .create-form select { padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .create-form textarea { min-height: 80px; resize: vertical; }
     .form-actions { display: flex; gap: 0.5rem; }
+
+    /* Issue list */
     .issue-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .issue-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border: 1px solid #e0e0e0; border-radius: 4px; text-decoration: none; color: inherit; transition: background 0.15s; }
-    .issue-row:hover { background: #f5f5f5; }
+    .issue-row {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      text-decoration: none; color: inherit; transition: box-shadow 0.2s, transform 0.15s;
+    }
+    .issue-row:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .skeleton-row { pointer-events: none; }
     .issue-info { flex: 1; display: flex; flex-direction: column; }
     .title { font-weight: 500; }
-    .project-name { font-size: 0.8rem; color: #999; }
-    .status-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; white-space: nowrap; }
-    .open { background: #e3f2fd; color: #1565c0; }
-    .in_progress { background: #fff3e0; color: #e65100; }
-    .closed { background: #e8f5e9; color: #2e7d32; }
-    .priority { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 3px; }
-    .low { color: #666; }
-    .medium { color: #f57f17; }
-    .high { color: #e65100; }
-    .critical { color: #d32f2f; font-weight: 600; }
-    .assignee { color: #666; font-size: 0.85rem; white-space: nowrap; }
-    .tag { background: #e8eaf6; color: #3f51b5; padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.75rem; }
-    .empty { color: #999; text-align: center; }
+    .project-name { font-size: 0.8rem; color: var(--text-faint); }
+
+    /* Status badges */
+    .status-badge { padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; white-space: nowrap; }
+    .open { background: var(--status-open-bg); color: var(--status-open); }
+    .in_progress { background: var(--status-progress-bg); color: var(--status-progress); }
+    .closed { background: var(--status-closed-bg); color: var(--status-closed); }
+
+    /* Priority pills */
+    .priority-pill {
+      padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; white-space: nowrap;
+    }
+    .priority-low { background: var(--priority-low-bg); color: var(--priority-low); }
+    .priority-medium { background: var(--priority-medium-bg); color: var(--priority-medium); }
+    .priority-high { background: var(--priority-high-bg); color: var(--priority-high); }
+    .priority-critical { background: var(--priority-critical-bg); color: var(--priority-critical); font-weight: 700; }
+
+    .assignee { color: var(--text-muted); font-size: 0.85rem; white-space: nowrap; }
+    .tag { background: #e8eaf6; color: #3f51b5; padding: 0.1rem 0.4rem; border-radius: 20px; font-size: 0.7rem; font-weight: 500; }
+    .empty { color: var(--text-faint); text-align: center; padding: 2rem; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-    .btn-primary { padding: 0.5rem 1rem; background: #1976d2; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: 4px; cursor: pointer; }
+    .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: 500; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
     button:disabled { opacity: 0.5; }
   `]
 })
@@ -150,6 +219,8 @@ export class IssueListComponent implements OnInit {
   assigneeFilter = '';
 
   filters: IssueFilters = {
+    status: '',
+    priority: '',
     sort: 'createdAt,desc'
   };
 

@@ -24,23 +24,38 @@ import { AuthService } from '../../../core/services/auth.service';
         </div>
       }
 
-      <div class="project-grid">
-        @for (project of projects; track project.id) {
-          <div class="project-card">
-            <a [routerLink]="['/projects', project.id]" class="card-link">
-              <h3>{{ project.name }}</h3>
-              <p class="owner">Owner: {{ project.owner.displayName }}</p>
-              <p class="date">{{ project.createdAt | date:'mediumDate' }}</p>
-            </a>
-            @if (auth.user()?.role === 'ADMIN') {
-              <button class="btn-danger" (click)="deleteProject(project, $event)">Delete</button>
-            }
-          </div>
-        }
-        @if (projects.length === 0 && !loading) {
-          <p class="empty">No projects yet. Create one to get started.</p>
-        }
-      </div>
+      <!-- Loading skeleton -->
+      @if (loading) {
+        <div class="project-grid">
+          @for (i of [1,2,3]; track i) {
+            <div class="project-card skeleton-card">
+              <div class="skeleton" style="width:60%;height:20px;margin-bottom:12px"></div>
+              <div class="skeleton" style="width:40%;height:14px;margin-bottom:8px"></div>
+              <div class="skeleton" style="width:50%;height:12px"></div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (!loading) {
+        <div class="project-grid">
+          @for (project of projects; track project.id) {
+            <div class="project-card">
+              <a [routerLink]="['/projects', project.id]" class="card-link">
+                <h3>{{ project.name }}</h3>
+                <p class="owner">Owner: {{ project.owner.displayName }}</p>
+                <p class="date">{{ project.createdAt | date:'mediumDate' }}</p>
+              </a>
+              @if (auth.user()?.role === 'ADMIN') {
+                <button class="btn-delete" (click)="deleteProject(project, $event)" title="Delete project">&#10005;</button>
+              }
+            </div>
+          }
+          @if (projects.length === 0) {
+            <p class="empty">No projects yet. Create one to get started.</p>
+          }
+        </div>
+      }
 
       @if (totalPages > 1) {
         <div class="pagination">
@@ -54,20 +69,35 @@ import { AuthService } from '../../../core/services/auth.service';
   styles: [`
     .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .header h2 { margin: 0; }
     .create-form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-    .create-form input { flex: 1; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+    .create-form input { flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+
     .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-    .project-card { position: relative; padding: 1.25rem; border: 1px solid #e0e0e0; border-radius: 8px; transition: box-shadow 0.2s; }
-    .project-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .project-card {
+      position: relative; padding: 1.5rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .project-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .skeleton-card { pointer-events: none; min-height: 100px; }
     .card-link { display: block; text-decoration: none; color: inherit; }
-    .project-card h3 { margin: 0 0 0.5rem; color: #1976d2; }
-    .btn-danger { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.25rem 0.5rem; background: #d32f2f; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
-    .owner { color: #666; margin: 0; font-size: 0.9rem; }
-    .date { color: #999; margin: 0.25rem 0 0; font-size: 0.85rem; }
-    .empty { color: #999; text-align: center; grid-column: 1 / -1; }
+    .project-card h3 { margin: 0 0 0.5rem; color: var(--primary); font-size: 1.1rem; }
+    .btn-delete {
+      position: absolute; top: 0.75rem; right: 0.75rem;
+      width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+      background: transparent; color: var(--text-faint); border: 1px solid transparent; border-radius: 50%; cursor: pointer;
+      font-size: 0.8rem; transition: all 0.2s; opacity: 0;
+    }
+    .project-card:hover .btn-delete { opacity: 1; }
+    .btn-delete:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    .owner { color: var(--text-muted); margin: 0; font-size: 0.9rem; }
+    .date { color: var(--text-faint); margin: 0.25rem 0 0; font-size: 0.85rem; }
+    .empty { color: var(--text-faint); text-align: center; grid-column: 1 / -1; padding: 2rem; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
-    .btn-primary { padding: 0.5rem 1rem; background: #1976d2; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: 4px; cursor: pointer; }
+    .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: 500; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
     button:disabled { opacity: 0.5; }
   `]
 })

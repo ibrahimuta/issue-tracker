@@ -34,6 +34,30 @@ import { FormsModule } from '@angular/forms';
           <p class="meta">Owner: {{ project.owner.displayName }} | Created: {{ project.createdAt | date:'mediumDate' }}</p>
         </div>
 
+        <!-- Stats strip -->
+        <div class="stats-strip">
+          <div class="stat">
+            <span class="stat-value">{{ issues.length }}</span>
+            <span class="stat-label">Total</span>
+          </div>
+          <div class="stat stat-open">
+            <span class="stat-value">{{ countByStatus('OPEN') }}</span>
+            <span class="stat-label">Open</span>
+          </div>
+          <div class="stat stat-progress">
+            <span class="stat-value">{{ countByStatus('IN_PROGRESS') }}</span>
+            <span class="stat-label">In Progress</span>
+          </div>
+          <div class="stat stat-closed">
+            <span class="stat-value">{{ countByStatus('CLOSED') }}</span>
+            <span class="stat-label">Closed</span>
+          </div>
+          <div class="stat stat-critical">
+            <span class="stat-value">{{ countByPriority('CRITICAL') }}</span>
+            <span class="stat-label">Critical</span>
+          </div>
+        </div>
+
         <div class="issues-header">
           <h3>Issues</h3>
           <a [routerLink]="['/issues']" [queryParams]="{projectId: project.id}" class="btn-primary">View All Issues</a>
@@ -44,7 +68,7 @@ import { FormsModule } from '@angular/forms';
             <a [routerLink]="['/issues', issue.id]" class="issue-row">
               <span class="status-badge" [class]="issue.status.toLowerCase()">{{ issue.status }}</span>
               <span class="title">{{ issue.title }}</span>
-              <span class="priority" [class]="issue.priority.toLowerCase()">{{ issue.priority }}</span>
+              <span class="priority-pill" [class]="'priority-' + issue.priority.toLowerCase()">{{ issue.priority }}</span>
               @if (issue.assignee) {
                 <span class="assignee">{{ issue.assignee.displayName }}</span>
               }
@@ -59,32 +83,63 @@ import { FormsModule } from '@angular/forms';
   `,
   styles: [`
     .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
-    .back-link { color: #1976d2; text-decoration: none; }
+    .back-link { color: var(--primary); text-decoration: none; font-size: 0.9rem; }
+    .back-link:hover { text-decoration: underline; }
     .project-header { margin-bottom: 1.5rem; }
     .title-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0 0.25rem; }
     .title-row h2 { margin: 0; }
     .rename-form { display: flex; gap: 0.5rem; align-items: center; margin: 0.5rem 0 0.25rem; }
-    .rename-form input { padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1.2rem; }
+    .rename-form input { padding: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 1.2rem; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
-    .btn-danger { background: #d32f2f; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    .meta { color: #666; font-size: 0.9rem; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; }
+    .meta { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex; gap: 0; margin-bottom: 1.5rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .stat {
+      flex: 1; padding: 0.75rem 1rem; text-align: center;
+      border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.15rem;
+    }
+    .stat:last-child { border-right: none; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-faint); }
+    .stat-open .stat-value { color: var(--status-open); }
+    .stat-progress .stat-value { color: var(--status-progress); }
+    .stat-closed .stat-value { color: var(--status-closed); }
+    .stat-critical .stat-value { color: var(--priority-critical); }
+
     .issues-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     .issues-header h3 { margin: 0; }
-    .issue-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border: 1px solid #e0e0e0; border-radius: 4px; margin-bottom: 0.5rem; text-decoration: none; color: inherit; transition: background 0.15s; }
-    .issue-row:hover { background: #f5f5f5; }
-    .title { flex: 1; }
-    .status-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-    .open { background: #e3f2fd; color: #1565c0; }
-    .in_progress { background: #fff3e0; color: #e65100; }
-    .closed { background: #e8f5e9; color: #2e7d32; }
-    .priority { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 3px; }
-    .low { color: #666; }
-    .medium { color: #f57f17; }
-    .high { color: #e65100; }
-    .critical { color: #d32f2f; font-weight: 600; }
-    .assignee { color: #666; font-size: 0.85rem; }
-    .empty { color: #999; text-align: center; }
-    .btn-primary { padding: 0.5rem 1rem; background: #1976d2; color: #fff; border: none; border-radius: 4px; text-decoration: none; font-size: 0.9rem; }
+
+    .issue-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .issue-row {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      text-decoration: none; color: inherit; transition: box-shadow 0.2s, transform 0.15s;
+    }
+    .issue-row:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .title { flex: 1; font-weight: 500; }
+
+    .status-badge { padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+    .open { background: var(--status-open-bg); color: var(--status-open); }
+    .in_progress { background: var(--status-progress-bg); color: var(--status-progress); }
+    .closed { background: var(--status-closed-bg); color: var(--status-closed); }
+
+    .priority-pill { padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+    .priority-low { background: var(--priority-low-bg); color: var(--priority-low); }
+    .priority-medium { background: var(--priority-medium-bg); color: var(--priority-medium); }
+    .priority-high { background: var(--priority-high-bg); color: var(--priority-high); }
+    .priority-critical { background: var(--priority-critical-bg); color: var(--priority-critical); font-weight: 700; }
+
+    .assignee { color: var(--text-muted); font-size: 0.85rem; }
+    .empty { color: var(--text-faint); text-align: center; padding: 2rem; }
+    .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
   `]
 })
 export class ProjectDetailComponent implements OnInit {
@@ -112,6 +167,14 @@ export class ProjectDetailComponent implements OnInit {
         this.loadIssues(id);
       });
     });
+  }
+
+  countByStatus(status: string): number {
+    return this.issues.filter(i => i.status === status).length;
+  }
+
+  countByPriority(priority: string): number {
+    return this.issues.filter(i => i.priority === priority).length;
   }
 
   startRename() {

@@ -2,7 +2,7 @@
 
 A full-stack Issue Tracker application with real-time updates and role-based access.
 
-> **[Release Notes (v1.0.0)](RELEASE_NOTES.md)** — full feature list, known limitations, and future roadmap.
+See the in-app **[About page](http://localhost:4201/about)** for the full feature list, changelog, and API reference.
 
 ## Tech Stack
 

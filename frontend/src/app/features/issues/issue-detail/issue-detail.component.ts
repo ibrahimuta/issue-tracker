@@ -32,10 +32,10 @@ import { Subscription } from 'rxjs';
 
         <div class="meta-row">
           <span class="status-badge" [class]="issue.status.toLowerCase()">{{ issue.status.replace('_', ' ') }}</span>
-          <span class="priority" [class]="issue.priority.toLowerCase()">{{ issue.priority }}</span>
-          <span class="project-name">{{ issue.projectName }}</span>
+          <span class="priority-pill" [class]="'priority-' + issue.priority.toLowerCase()">{{ issue.priority }}</span>
+          <span class="meta-label">{{ issue.projectName }}</span>
           @if (issue.assignee) {
-            <span class="assignee">Assigned to: {{ issue.assignee.displayName }}</span>
+            <span class="meta-label">Assigned to: {{ issue.assignee.displayName }}</span>
           }
           @for (tag of issue.tags; track tag) {
             <span class="tag">{{ tag }}</span>
@@ -84,7 +84,7 @@ import { Subscription } from 'rxjs';
             </div>
           </div>
         } @else {
-          <div class="description">
+          <div class="description-card">
             <h3>Description</h3>
             <p>{{ issue.description || 'No description provided.' }}</p>
           </div>
@@ -100,11 +100,14 @@ import { Subscription } from 'rxjs';
           <div class="comments-section">
             @for (comment of comments; track comment.id) {
               <div class="comment">
-                <div class="comment-header">
-                  <strong>{{ comment.author.displayName }}</strong>
-                  <span class="comment-date">{{ comment.createdAt | date:'medium' }}</span>
+                <div class="avatar">{{ comment.author.displayName.charAt(0).toUpperCase() }}</div>
+                <div class="comment-body">
+                  <div class="comment-header">
+                    <strong>{{ comment.author.displayName }}</strong>
+                    <span class="comment-date">{{ comment.createdAt | date:'medium' }}</span>
+                  </div>
+                  <p>{{ comment.body }}</p>
                 </div>
-                <p>{{ comment.body }}</p>
               </div>
             }
             <div class="add-comment">
@@ -115,19 +118,26 @@ import { Subscription } from 'rxjs';
         }
 
         @if (activeTab === 'activity') {
-          <div class="activity-section">
+          <div class="timeline">
             @for (log of activityLog; track log.id) {
-              <div class="activity-entry">
-                <span class="activity-user">{{ log.user.displayName }}</span>
-                @if (log.action === 'CREATED') {
-                  <span>created this issue</span>
-                } @else if (log.action === 'COMMENTED') {
-                  <span>added a comment</span>
-                } @else {
-                  <span>changed <strong>{{ log.fieldChanged }}</strong> from
-                    <code>{{ log.oldValue || 'none' }}</code> to <code>{{ log.newValue }}</code></span>
-                }
-                <span class="activity-date">{{ log.createdAt | date:'medium' }}</span>
+              <div class="timeline-item">
+                <div class="timeline-dot" [class]="log.action === 'CREATED' ? 'dot-created' : log.action === 'COMMENTED' ? 'dot-comment' : 'dot-change'"></div>
+                <div class="timeline-content">
+                  <div class="timeline-header">
+                    <strong>{{ log.user.displayName }}</strong>
+                    <span class="timeline-date">{{ log.createdAt | date:'medium' }}</span>
+                  </div>
+                  <div class="timeline-body">
+                    @if (log.action === 'CREATED') {
+                      <span>created this issue</span>
+                    } @else if (log.action === 'COMMENTED') {
+                      <span>added a comment</span>
+                    } @else {
+                      <span>changed <strong>{{ log.fieldChanged }}</strong> from
+                        <code>{{ log.oldValue || 'none' }}</code> to <code>{{ log.newValue }}</code></span>
+                    }
+                  </div>
+                </div>
               </div>
             }
             @if (activityLog.length === 0) {
@@ -140,46 +150,86 @@ import { Subscription } from 'rxjs';
   `,
   styles: [`
     .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
-    .back-link { color: #1976d2; text-decoration: none; }
+    .back-link { color: var(--primary); text-decoration: none; font-size: 0.9rem; }
+    .back-link:hover { text-decoration: underline; }
     .issue-header { display: flex; justify-content: space-between; align-items: center; margin: 1rem 0 0.5rem; }
     .issue-header h2 { margin: 0; }
     .header-actions { display: flex; gap: 0.5rem; }
-    .btn-danger { padding: 0.5rem 1rem; background: #d32f2f; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    .edit-title { font-size: 1.4rem; flex: 1; padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; }
+    .btn-danger { padding: 0.5rem 1rem; background: var(--danger); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; }
+    .edit-title { font-size: 1.4rem; flex: 1; padding: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+
     .meta-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
-    .status-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-    .open { background: #e3f2fd; color: #1565c0; }
-    .in_progress { background: #fff3e0; color: #e65100; }
-    .closed { background: #e8f5e9; color: #2e7d32; }
-    .priority { font-size: 0.8rem; padding: 0.15rem 0.4rem; border-radius: 3px; }
-    .low { color: #666; } .medium { color: #f57f17; } .high { color: #e65100; } .critical { color: #d32f2f; font-weight: 600; }
-    .project-name { color: #666; font-size: 0.9rem; }
-    .assignee { color: #666; font-size: 0.85rem; }
-    .tag { background: #e8eaf6; color: #3f51b5; padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.75rem; }
-    .description { margin: 1.5rem 0; }
-    .description h3 { margin: 0 0 0.5rem; }
-    .edit-form { padding: 1rem; border: 1px solid #e0e0e0; border-radius: 8px; margin: 1rem 0; }
+    .status-badge { padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+    .open { background: var(--status-open-bg); color: var(--status-open); }
+    .in_progress { background: var(--status-progress-bg); color: var(--status-progress); }
+    .closed { background: var(--status-closed-bg); color: var(--status-closed); }
+
+    .priority-pill { padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+    .priority-low { background: var(--priority-low-bg); color: var(--priority-low); }
+    .priority-medium { background: var(--priority-medium-bg); color: var(--priority-medium); }
+    .priority-high { background: var(--priority-high-bg); color: var(--priority-high); }
+    .priority-critical { background: var(--priority-critical-bg); color: var(--priority-critical); font-weight: 700; }
+
+    .meta-label { color: var(--text-muted); font-size: 0.9rem; }
+    .tag { background: #e8eaf6; color: #3f51b5; padding: 0.1rem 0.4rem; border-radius: 20px; font-size: 0.7rem; font-weight: 500; }
+
+    .description-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 1.25rem; margin: 1rem 0; box-shadow: var(--shadow-sm);
+    }
+    .description-card h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .description-card p { margin: 0; line-height: 1.6; color: var(--text); }
+
+    .edit-form { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); margin: 1rem 0; background: var(--surface); }
     .edit-row { margin-bottom: 0.75rem; }
-    .edit-row label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
-    .edit-row input, .edit-row select, .edit-row textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    .edit-row label { display: block; font-weight: 500; margin-bottom: 0.25rem; font-size: 0.9rem; }
+    .edit-row input, .edit-row select, .edit-row textarea { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; }
     .edit-actions { display: flex; gap: 0.5rem; }
-    .tabs { display: flex; gap: 0; border-bottom: 2px solid #e0e0e0; margin: 1.5rem 0 1rem; }
-    .tabs button { padding: 0.5rem 1rem; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
-    .tabs button.active { border-bottom-color: #1976d2; color: #1976d2; font-weight: 500; }
-    .comment { padding: 0.75rem; border: 1px solid #eee; border-radius: 4px; margin-bottom: 0.5rem; }
+
+    .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 1.5rem 0 1rem; }
+    .tabs button { padding: 0.6rem 1.25rem; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; font-size: 0.9rem; color: var(--text-muted); transition: color 0.2s; }
+    .tabs button.active { border-bottom-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .tabs button:hover:not(.active) { color: var(--text); }
+
+    /* Comments with avatars */
+    .comment { display: flex; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-light); }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .comment-body { flex: 1; }
     .comment-header { display: flex; justify-content: space-between; margin-bottom: 0.25rem; }
-    .comment-date { color: #999; font-size: 0.8rem; }
-    .comment p { margin: 0; }
+    .comment-date { color: var(--text-faint); font-size: 0.8rem; }
+    .comment-body p { margin: 0; line-height: 1.5; }
     .add-comment { margin-top: 1rem; }
-    .add-comment textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; margin-bottom: 0.5rem; }
-    .activity-entry { padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; }
-    .activity-user { font-weight: 500; }
-    .activity-date { color: #999; font-size: 0.8rem; margin-left: 0.5rem; }
-    code { background: #f5f5f5; padding: 0.1rem 0.3rem; border-radius: 3px; }
-    .empty { color: #999; text-align: center; }
-    .btn-primary { padding: 0.5rem 1rem; background: #1976d2; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    .add-comment textarea { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; margin-bottom: 0.5rem; }
+
+    /* Activity timeline */
+    .timeline { padding-left: 1.5rem; position: relative; }
+    .timeline::before {
+      content: ''; position: absolute; left: 7px; top: 0; bottom: 0;
+      width: 2px; background: var(--border);
+    }
+    .timeline-item { display: flex; gap: 1rem; padding: 0.75rem 0; position: relative; }
+    .timeline-dot {
+      width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+      margin-left: -1.5rem; z-index: 1; border: 2px solid var(--surface);
+    }
+    .dot-created { background: var(--status-open); }
+    .dot-comment { background: #7c4dff; }
+    .dot-change { background: #ff9800; }
+    .timeline-content { flex: 1; }
+    .timeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; }
+    .timeline-date { color: var(--text-faint); font-size: 0.8rem; }
+    .timeline-body { font-size: 0.9rem; color: var(--text); }
+    .timeline-body code { background: #f5f5f5; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.85rem; }
+
+    .empty { color: var(--text-faint); text-align: center; padding: 2rem; }
+    .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; }
+    .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:disabled { opacity: 0.5; }
-    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: 4px; cursor: pointer; }
+    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
   `]
 })
 export class IssueDetailComponent implements OnInit, OnDestroy {
