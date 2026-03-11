@@ -2,6 +2,8 @@
 
 A full-stack Issue Tracker application with real-time updates and role-based access.
 
+> **[Release Notes (v1.0.0)](RELEASE_NOTES.md)** — full feature list, known limitations, and future roadmap.
+
 ## Tech Stack
 
 | Layer      | Technology                              |
@@ -90,6 +92,7 @@ Frontend: http://localhost:4200 | Backend API: http://localhost:8080
 | GET    | `/api/issues/:id/comments`        | List comments for issue        |
 | POST   | `/api/issues/:id/comments`        | Add comment                    |
 | GET    | `/api/issues/:id/activity`        | Get activity log                |
+| GET    | `/api/tags`                       | List all tags                  |
 | GET    | `/api/users`                      | List all users                 |
 | GET    | `/api/users/me`                   | Get current user               |
 
@@ -106,7 +109,7 @@ Frontend: http://localhost:4200 | Backend API: http://localhost:8080
 ## If I Had 2 More Days
 
 - **OAuth integration** (Google/GitHub) as alternative login
-- **Role-based authorization** — admin can manage all projects, users can only manage their own
+- **Drag-and-drop Kanban board** for visual issue management
 - **File attachments** on issues using S3-compatible storage
 - **Email notifications** on issue assignment/status changes
 - **Full-text search** with PostgreSQL tsvector and GIN indexes
