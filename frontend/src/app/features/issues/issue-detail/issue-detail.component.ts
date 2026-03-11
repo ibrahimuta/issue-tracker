@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IssueService, IssueDto } from '../../../core/services/issue.service';
 import { CommentService, CommentDto, ActivityLogDto } from '../../../core/services/comment.service';
 import { UserService } from '../../../core/services/user.service';
@@ -21,7 +21,10 @@ import { Subscription } from 'rxjs';
         <div class="issue-header">
           @if (!editing) {
             <h2>{{ issue.title }}</h2>
-            <button class="btn-secondary" (click)="startEdit()">Edit</button>
+            <div class="header-actions">
+              <button class="btn-secondary" (click)="startEdit()">Edit</button>
+              <button class="btn-danger" (click)="deleteIssue()">Delete</button>
+            </div>
           } @else {
             <input [(ngModel)]="editForm.title" class="edit-title" />
           }
@@ -140,6 +143,8 @@ import { Subscription } from 'rxjs';
     .back-link { color: #1976d2; text-decoration: none; }
     .issue-header { display: flex; justify-content: space-between; align-items: center; margin: 1rem 0 0.5rem; }
     .issue-header h2 { margin: 0; }
+    .header-actions { display: flex; gap: 0.5rem; }
+    .btn-danger { padding: 0.5rem 1rem; background: #d32f2f; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
     .edit-title { font-size: 1.4rem; flex: 1; padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; }
     .meta-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
     .status-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
@@ -192,6 +197,7 @@ export class IssueDetailComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private issueService: IssueService,
     private commentService: CommentService,
     private userService: UserService,
@@ -264,6 +270,15 @@ export class IssueDetailComponent implements OnInit, OnDestroy {
         this.comments.push(comment);
         this.newComment = '';
       }
+    });
+  }
+
+  deleteIssue() {
+    if (!this.issue) return;
+    if (!confirm(`Delete issue "${this.issue.title}"?`)) return;
+    const projectId = this.issue.projectId;
+    this.issueService.delete(this.issue.id).subscribe(() => {
+      this.router.navigate(['/issues'], { queryParams: { projectId } });
     });
   }
 }

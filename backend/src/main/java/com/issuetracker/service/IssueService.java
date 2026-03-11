@@ -128,7 +128,12 @@ public class IssueService {
     }
 
     public void delete(Long id) {
-        issueRepository.deleteById(id);
+        Issue issue = issueRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Issue not found"));
+        Long projectId = issue.getProject().getId();
+        issueRepository.delete(issue);
+        messagingTemplate.convertAndSend("/topic/projects/" + projectId + "/issues",
+                java.util.Map.of("deleted", id));
     }
 
     private void logChange(Issue issue, User user, String field, String oldVal, String newVal) {

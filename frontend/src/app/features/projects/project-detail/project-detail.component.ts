@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProjectService, ProjectDto } from '../../../core/services/project.service';
 import { IssueService, IssueDto } from '../../../core/services/issue.service';
 import { WebSocketService } from '../../../core/services/websocket.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -15,7 +16,21 @@ import { FormsModule } from '@angular/forms';
       @if (project) {
         <div class="project-header">
           <a routerLink="/projects" class="back-link">← Back to Projects</a>
-          <h2>{{ project.name }}</h2>
+          @if (!editingName) {
+            <div class="title-row">
+              <h2>{{ project.name }}</h2>
+              <button class="btn-secondary btn-sm" (click)="startRename()">Rename</button>
+              @if (auth.user()?.role === 'ADMIN') {
+                <button class="btn-danger btn-sm" (click)="deleteProject()">Delete</button>
+              }
+            </div>
+          } @else {
+            <div class="rename-form">
+              <input [(ngModel)]="editName" (keyup.enter)="saveRename()" />
+              <button class="btn-primary btn-sm" (click)="saveRename()">Save</button>
+              <button class="btn-secondary btn-sm" (click)="editingName = false">Cancel</button>
+            </div>
+          }
           <p class="meta">Owner: {{ project.owner.displayName }} | Created: {{ project.createdAt | date:'mediumDate' }}</p>
         </div>
 
@@ -46,7 +61,12 @@ import { FormsModule } from '@angular/forms';
     .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
     .back-link { color: #1976d2; text-decoration: none; }
     .project-header { margin-bottom: 1.5rem; }
-    .project-header h2 { margin: 0.5rem 0 0.25rem; }
+    .title-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0 0.25rem; }
+    .title-row h2 { margin: 0; }
+    .rename-form { display: flex; gap: 0.5rem; align-items: center; margin: 0.5rem 0 0.25rem; }
+    .rename-form input { padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1.2rem; }
+    .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
+    .btn-danger { background: #d32f2f; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
     .meta { color: #666; font-size: 0.9rem; }
     .issues-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     .issues-header h3 { margin: 0; }
@@ -70,12 +90,16 @@ import { FormsModule } from '@angular/forms';
 export class ProjectDetailComponent implements OnInit {
   project: ProjectDto | null = null;
   issues: IssueDto[] = [];
+  editingName = false;
+  editName = '';
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private projectService: ProjectService,
     private issueService: IssueService,
-    private wsService: WebSocketService
+    private wsService: WebSocketService,
+    public auth: AuthService
   ) {}
 
   ngOnInit() {
@@ -87,6 +111,28 @@ export class ProjectDetailComponent implements OnInit {
       this.wsService.watch<IssueDto>(`/topic/projects/${id}/issues`).subscribe(() => {
         this.loadIssues(id);
       });
+    });
+  }
+
+  startRename() {
+    if (!this.project) return;
+    this.editName = this.project.name;
+    this.editingName = true;
+  }
+
+  saveRename() {
+    if (!this.project || !this.editName.trim()) return;
+    this.projectService.update(this.project.id, this.editName.trim()).subscribe(p => {
+      this.project = p;
+      this.editingName = false;
+    });
+  }
+
+  deleteProject() {
+    if (!this.project) return;
+    if (!confirm(`Delete "${this.project.name}"? All issues will be deleted.`)) return;
+    this.projectService.delete(this.project.id).subscribe(() => {
+      this.router.navigate(['/projects']);
     });
   }
 

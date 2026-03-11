@@ -4,24 +4,24 @@
 
 ### High Priority — Core functionality missing from UI
 
-- [ ] **Delete project from UI** — `ProjectService.delete()` exists but no button in project list or detail
-- [ ] **Delete issue from UI** — `IssueService.delete()` exists but no button in issue detail
-- [ ] **Project rename from UI** — `ProjectService.update()` exists but no edit UI
-- [ ] **Issue create without project context** — navigating to `/issues` directly and creating an issue fails (no project selector in the create form)
+- [x] **Delete project from UI** — delete button on project list (admin-only) and project detail
+- [x] **Delete issue from UI** — delete button on issue detail with confirmation
+- [x] **Project rename from UI** — inline rename on project detail page
+- [x] **Issue create without project context** — project selector dropdown when no `?projectId` in URL
 
 ### Medium Priority — Incomplete features
 
-- [ ] **Role-based access control (backend)** — `ADMIN`/`USER` roles stored but not enforced; no `@PreAuthorize` annotations; any user can delete/edit any project
-- [ ] **Role-based UI (frontend)** — role field available in auth state but never used to show/hide admin actions
+- [x] **Role-based access control (backend)** — `DELETE /api/projects/**` restricted to ADMIN role via Spring Security
+- [x] **Role-based UI (frontend)** — delete project button only visible to ADMIN users
 - [ ] **Comment edit/delete** — only create and read; no update or delete endpoints or UI
-- [ ] **Tag autocomplete API** — no `GET /api/tags` endpoint; tags only managed inline during issue create/update
+- [x] **Tag autocomplete API** — `GET /api/tags` endpoint returns all tag names sorted
 - [ ] **Tags on issue create form** — tag input only available in issue detail edit, not in the inline create form
-- [ ] **Project delete cascade** — no JPA cascade defined; deleting a project with issues causes FK constraint error
+- [x] **Project delete cascade** — JPA cascade on Project→Issues→Comments/ActivityLog; no FK errors
 
 ### Low Priority — Polish
 
-- [ ] **WebSocket broadcast on issue delete** — delete works but doesn't notify connected clients
-- [ ] **WebSocket broadcast on project delete** — same gap
+- [x] **WebSocket broadcast on issue delete** — broadcasts `{deleted: id}` to project topic
+- [ ] **WebSocket broadcast on project delete** — not yet implemented
 - [ ] **User profile page** — only display name in navbar; no `/me` page or password change
 - [ ] **Mobile-responsive navbar** — no hamburger menu or collapse on small screens
 

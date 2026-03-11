@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IssueService, IssueDto, IssueFilters } from '../../../core/services/issue.service';
+import { ProjectService, ProjectDto } from '../../../core/services/project.service';
 import { UserService } from '../../../core/services/user.service';
 import { UserDto } from '../../../core/services/auth.service';
 
@@ -52,6 +53,14 @@ import { UserDto } from '../../../core/services/auth.service';
         <div class="create-form">
           <input [(ngModel)]="newIssue.title" placeholder="Issue title" />
           <textarea [(ngModel)]="newIssue.description" placeholder="Description"></textarea>
+          @if (!newIssue.projectId) {
+            <select [(ngModel)]="newIssue.projectId">
+              <option [ngValue]="0" disabled>Select a project</option>
+              @for (p of projects; track p.id) {
+                <option [ngValue]="p.id">{{ p.name }}</option>
+              }
+            </select>
+          }
           <select [(ngModel)]="newIssue.priority">
             <option value="LOW">Low</option>
             <option value="MEDIUM">Medium</option>
@@ -133,6 +142,7 @@ import { UserDto } from '../../../core/services/auth.service';
 export class IssueListComponent implements OnInit {
   issues: IssueDto[] = [];
   users: UserDto[] = [];
+  projects: ProjectDto[] = [];
   loading = false;
   showCreate = false;
   currentPage = 0;
@@ -154,6 +164,7 @@ export class IssueListComponent implements OnInit {
 
   constructor(
     private issueService: IssueService,
+    private projectService: ProjectService,
     private userService: UserService,
     private route: ActivatedRoute
   ) {}
@@ -165,6 +176,7 @@ export class IssueListComponent implements OnInit {
       this.newIssue.projectId = Number(projectId);
     }
     this.userService.findAll().subscribe(users => this.users = users);
+    this.projectService.findAll(0, 100).subscribe(res => this.projects = res.content);
     this.loadPage(0);
   }
 

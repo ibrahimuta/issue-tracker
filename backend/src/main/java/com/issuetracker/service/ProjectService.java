@@ -42,6 +42,8 @@ public class ProjectService {
     }
 
     public void delete(Long id) {
-        projectRepository.deleteById(id);
+        Project project = projectRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        projectRepository.delete(project);
     }
 }
