@@ -64,7 +64,7 @@ import { ToastService } from '../../../core/services/toast.service';
     </div>
   `,
   styles: [`
-    .auth-page { display: flex; min-height: calc(100vh - 50px); }
+    .auth-page { display: flex; min-height: calc(100vh - 56px); }
     .auth-hero {
       flex: 1; display: flex; align-items: center; justify-content: center;
       background: var(--primary-gradient);
@@ -93,7 +93,7 @@ import { ToastService } from '../../../core/services/toast.service';
     input {
       width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--border);
       border-radius: var(--radius-md); font-size: 0.95rem; transition: border-color 0.2s, box-shadow 0.2s;
-      background: var(--surface);
+      background: var(--input-bg); color: var(--text);
     }
     input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(25,118,210,0.12); }
     .password-toggle {
@@ -144,7 +144,7 @@ export class LoginComponent {
     this.authService.login(this.email, this.password).subscribe({
       next: () => {
         this.toast.success('Welcome back!');
-        this.router.navigate(['/projects']);
+        this.router.navigate(['/dashboard']);
       },
       error: (err) => {
         this.error = err.error?.error || 'Login failed';

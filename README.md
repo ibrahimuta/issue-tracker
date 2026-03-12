@@ -36,7 +36,9 @@ Open **http://localhost:4200** and log in:
 - **Comments** — Threaded comments per issue with real-time updates
 - **Activity log** — Field-level change tracking (who changed what, old/new values)
 - **Real-time** — WebSocket broadcasting on issue/comment changes (no refresh needed)
-- **UI** — Branded auth pages, priority pills, stat strips, loading skeletons, toast notifications, timeline activity log
+- **Dashboard** — Stats overview with donut/bar charts, recent issues, assigned-to-you panel
+- **Dark mode** — System-aware theme toggle with smooth transitions, persisted in localStorage
+- **UI** — Branded auth pages, priority pills, stat strips, loading skeletons, toast notifications, page transitions, micro-animations
 - **Tests** — 16 passing (unit + integration), Bean Validation, global error handler
 - **Seed data** — 3 users, 2 projects, 14 issues, 5 tags
 

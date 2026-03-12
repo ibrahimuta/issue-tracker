@@ -11,7 +11,7 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="container">
+    <div class="container page-animate">
       <div class="header">
         <h2>Projects</h2>
         <button class="btn-primary" (click)="showCreate = !showCreate">+ New Project</button>
@@ -77,7 +77,7 @@ import { ToastService } from '../../../core/services/toast.service';
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
     .header h2 { margin: 0; }
     .create-form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-    .create-form input { flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .create-form input { flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text); }
 
     .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
     .project-card {
@@ -109,7 +109,7 @@ import { ToastService } from '../../../core/services/toast.service';
     .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
+    .btn-secondary { padding: 0.5rem 1rem; background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
     button:disabled { opacity: 0.5; }
   `]
 })

@@ -13,7 +13,7 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="container">
+    <div class="container page-animate">
       <div class="header">
         <h2>Issues</h2>
         <button class="btn-primary" (click)="showCreate = !showCreate">+ New Issue</button>
@@ -215,7 +215,7 @@ import { ToastService } from '../../../core/services/toast.service';
     .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); cursor: pointer; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
+    .btn-secondary { padding: 0.5rem 1rem; background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
     button:disabled { opacity: 0.5; }
   `]
 })

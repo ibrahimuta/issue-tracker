@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <div class="container">
+    <div class="container page-animate">
       @if (issue) {
         <a routerLink="/issues" [queryParams]="{projectId: issue.projectId}" class="back-link">← Back to Issues</a>
 
@@ -157,7 +157,7 @@ import { Subscription } from 'rxjs';
     .issue-header h2 { margin: 0; }
     .header-actions { display: flex; gap: 0.5rem; }
     .btn-danger { padding: 0.5rem 1rem; background: var(--danger); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; }
-    .edit-title { font-size: 1.4rem; flex: 1; padding: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .edit-title { font-size: 1.4rem; flex: 1; padding: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text); }
 
     .meta-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
     .status-badge { padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
@@ -184,7 +184,7 @@ import { Subscription } from 'rxjs';
     .edit-form { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); margin: 1rem 0; background: var(--surface); }
     .edit-row { margin-bottom: 0.75rem; }
     .edit-row label { display: block; font-weight: 500; margin-bottom: 0.25rem; font-size: 0.9rem; }
-    .edit-row input, .edit-row select, .edit-row textarea { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; }
+    .edit-row input, .edit-row select, .edit-row textarea { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; background: var(--input-bg); color: var(--text); }
     .edit-actions { display: flex; gap: 0.5rem; }
 
     .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 1.5rem 0 1rem; }
@@ -204,7 +204,7 @@ import { Subscription } from 'rxjs';
     .comment-date { color: var(--text-faint); font-size: 0.8rem; }
     .comment-body p { margin: 0; line-height: 1.5; }
     .add-comment { margin-top: 1rem; }
-    .add-comment textarea { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; margin-bottom: 0.5rem; }
+    .add-comment textarea { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; margin-bottom: 0.5rem; background: var(--input-bg); color: var(--text); }
 
     /* Activity timeline */
     .timeline { padding-left: 1.5rem; position: relative; }
@@ -224,13 +224,13 @@ import { Subscription } from 'rxjs';
     .timeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; }
     .timeline-date { color: var(--text-faint); font-size: 0.8rem; }
     .timeline-body { font-size: 0.9rem; color: var(--text); }
-    .timeline-body code { background: #f5f5f5; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.85rem; }
+    .timeline-body code { background: var(--surface-hover); padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.85rem; }
 
     .empty { color: var(--text-faint); text-align: center; padding: 2rem; }
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:disabled { opacity: 0.5; }
-    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
+    .btn-secondary { padding: 0.5rem 1rem; background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
   `]
 })
 export class IssueDetailComponent implements OnInit, OnDestroy {

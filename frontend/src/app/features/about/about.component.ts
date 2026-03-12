@@ -153,13 +153,13 @@ import { RouterLink } from '@angular/router';
     }
     .tech-pill {
       display: flex; align-items: center; gap: 0.6rem;
-      background: #fff; padding: 0.75rem 1rem; border-radius: 10px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
-      border: 1px solid #f0f0f0;
+      background: var(--surface); padding: 0.75rem 1rem; border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
     }
     .tech-icon { font-size: 1.4rem; }
-    .tech-name { font-weight: 600; font-size: 0.85rem; color: #333; }
-    .tech-detail { font-size: 0.72rem; color: #888; }
+    .tech-name { font-weight: 600; font-size: 0.85rem; color: var(--text); }
+    .tech-detail { font-size: 0.72rem; color: var(--text-faint); }
 
     /* Stats */
     .stats-bar {
@@ -167,16 +167,16 @@ import { RouterLink } from '@angular/router';
       gap: 1rem; margin-bottom: 2.5rem; text-align: center;
     }
     .stat {
-      background: #fff; padding: 1.25rem 0.75rem; border-radius: 10px;
-      border: 1px solid #f0f0f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--surface); padding: 1.25rem 0.75rem; border-radius: 10px;
+      border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
     }
-    .stat-value { font-size: 1.75rem; font-weight: 700; color: #1565c0; }
-    .stat-label { font-size: 0.78rem; color: #888; margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--primary); }
+    .stat-label { font-size: 0.78rem; color: var(--text-faint); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.5px; }
 
     /* Section Title */
     .section-title {
       font-size: 1.3rem; font-weight: 700; margin: 2.5rem 0 1rem;
-      padding-bottom: 0.5rem; border-bottom: 2px solid #e8e8e8; color: #222;
+      padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); color: var(--text);
     }
 
     /* Feature Cards */
@@ -185,15 +185,15 @@ import { RouterLink } from '@angular/router';
       gap: 1rem;
     }
     .feature-card {
-      background: #fff; padding: 1.25rem; border-radius: 10px;
-      border: 1px solid #f0f0f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--surface); padding: 1.25rem; border-radius: 10px;
+      border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
       transition: box-shadow 0.2s, transform 0.2s;
     }
-    .feature-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .feature-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
     .feature-icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
-    .feature-card h3 { margin: 0 0 0.6rem; font-size: 1rem; color: #222; }
+    .feature-card h3 { margin: 0 0 0.6rem; font-size: 1rem; color: var(--text); }
     .feature-card ul { margin: 0; padding-left: 1.1rem; }
-    .feature-card li { font-size: 0.85rem; color: #555; line-height: 1.6; margin-bottom: 0.2rem; }
+    .feature-card li { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 0.2rem; }
 
     /* Timeline */
     .timeline { position: relative; padding-left: 2rem; }
@@ -205,14 +205,14 @@ import { RouterLink } from '@angular/router';
     .timeline-marker {
       position: absolute; left: -2rem; top: 0.3rem;
       width: 18px; height: 18px; border-radius: 50%;
-      border: 3px solid #fff; box-shadow: 0 0 0 2px #e0e0e0;
+      border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--border);
     }
     .timeline-marker.feature { background: #1565c0; box-shadow: 0 0 0 2px #1565c0; }
     .timeline-marker.fix { background: #2e7d32; box-shadow: 0 0 0 2px #2e7d32; }
     .timeline-marker.infra { background: #e65100; box-shadow: 0 0 0 2px #e65100; }
     .timeline-content {
-      background: #fff; padding: 1rem 1.25rem; border-radius: 8px;
-      border: 1px solid #f0f0f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--surface); padding: 1rem 1.25rem; border-radius: 8px;
+      border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
     }
     .timeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
     .timeline-tag {
@@ -223,25 +223,25 @@ import { RouterLink } from '@angular/router';
     .timeline-tag.fix { background: #e8f5e9; color: #2e7d32; }
     .timeline-tag.infra { background: #fff3e0; color: #e65100; }
     .timeline-date { font-size: 0.75rem; color: #999; }
-    .timeline-title { font-weight: 600; font-size: 0.95rem; color: #222; }
-    .timeline-desc { font-size: 0.83rem; color: #666; margin-top: 0.2rem; line-height: 1.5; }
+    .timeline-title { font-weight: 600; font-size: 0.95rem; color: var(--text); }
+    .timeline-desc { font-size: 0.83rem; color: var(--text-muted); margin-top: 0.2rem; line-height: 1.5; }
 
     /* API Table */
     .api-table-wrap { overflow-x: auto; }
     .api-table {
       width: 100%; border-collapse: collapse; font-size: 0.85rem;
-      background: #fff; border-radius: 10px; overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #f0f0f0;
+      background: var(--surface); border-radius: 10px; overflow: hidden;
+      box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);
     }
     .api-table th {
-      background: #f8f9fa; padding: 0.65rem 1rem; text-align: left;
-      font-weight: 600; color: #555; font-size: 0.75rem;
-      text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #eee;
+      background: var(--surface-hover); padding: 0.65rem 1rem; text-align: left;
+      font-weight: 600; color: var(--text-muted); font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border);
     }
-    .api-table td { padding: 0.55rem 1rem; border-bottom: 1px solid #f5f5f5; color: #444; }
+    .api-table td { padding: 0.55rem 1rem; border-bottom: 1px solid var(--border-light); color: var(--text); }
     .api-table tr:last-child td { border-bottom: none; }
-    .api-table tr:hover td { background: #fafbfc; }
-    .mono { font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; font-size: 0.82rem; color: #333; }
+    .api-table tr:hover td { background: var(--surface-hover); }
+    .mono { font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; font-size: 0.82rem; color: var(--text); }
     .method-badge {
       display: inline-block; padding: 0.15rem 0.45rem; border-radius: 4px;
       font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
@@ -253,8 +253,8 @@ import { RouterLink } from '@angular/router';
 
     /* Quick Start */
     .quickstart-card {
-      background: #fff; border-radius: 10px; padding: 1.5rem;
-      border: 1px solid #f0f0f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--surface); border-radius: 10px; padding: 1.5rem;
+      border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
     }
     .qs-step { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
     .qs-number {
@@ -262,24 +262,24 @@ import { RouterLink } from '@angular/router';
       background: #1565c0; color: #fff; display: flex; align-items: center;
       justify-content: center; font-size: 0.8rem; font-weight: 700;
     }
-    .qs-title { font-weight: 600; font-size: 0.9rem; color: #333; margin-bottom: 0.2rem; }
+    .qs-title { font-weight: 600; font-size: 0.9rem; color: var(--text); margin-bottom: 0.2rem; }
     .qs-code {
       display: block; background: #1e1e2e; color: #a6e3a1; padding: 0.5rem 0.75rem;
       border-radius: 6px; font-size: 0.82rem; font-family: 'SF Mono', Monaco, monospace;
     }
     .qs-credentials {
-      margin-top: 0.5rem; padding-top: 1rem; border-top: 1px solid #f0f0f0;
-      font-size: 0.85rem; color: #666;
+      margin-top: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border-light);
+      font-size: 0.85rem; color: var(--text-muted);
     }
-    .qs-pw { color: #999; }
-    .qs-credentials code { background: #f5f5f5; padding: 0.1rem 0.4rem; border-radius: 3px; }
+    .qs-pw { color: var(--text-faint); }
+    .qs-credentials code { background: var(--surface-hover); padding: 0.1rem 0.4rem; border-radius: 3px; }
 
     /* Footer */
     .page-footer {
       margin-top: 3rem; padding: 2rem 0; border-top: 1px solid #eee;
       text-align: center;
     }
-    .page-footer p { color: #999; font-size: 0.85rem; margin: 0 0 0.75rem; }
+    .page-footer p { color: var(--text-faint); font-size: 0.85rem; margin: 0 0 0.75rem; }
     .footer-cta {
       display: inline-block; background: #1565c0; color: #fff;
       padding: 0.6rem 1.5rem; border-radius: 8px; text-decoration: none;
@@ -354,6 +354,15 @@ export class AboutComponent {
       ]
     },
     {
+      icon: '\u{1F3A8}', title: 'UX & Theming',
+      items: [
+        'Dark mode with system preference detection',
+        'Dashboard with charts & analytics',
+        'Page transitions & micro-animations',
+        'Toast notifications & loading skeletons',
+      ]
+    },
+    {
       icon: '\u2705', title: 'Quality',
       items: [
         '16 passing tests (unit + integration)',
@@ -366,27 +375,47 @@ export class AboutComponent {
 
   changelog = [
     {
-      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 5:30 PM',
+      title: 'Dark mode & dashboard landing page',
+      description: 'System-aware dark mode toggle with smooth transitions. New dashboard with stats overview, donut/bar charts, recent issues, and assigned-to-you panel.'
+    },
+    {
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 3:45 PM',
+      title: 'UX polish & micro-animations',
+      description: 'Page transitions, card hover effects, sticky navbar, toast slide-in animations, and overall visual refinement across all pages.'
+    },
+    {
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 2:15 PM',
       title: 'Kanban board with drag-and-drop',
       description: 'Drag-and-drop Kanban board on project detail page. Move issues between Open, In Progress, and Closed columns to update status instantly.'
     },
     {
-      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 12:30 PM',
+      title: 'Toast notifications & active nav links',
+      description: 'Global toast notification system for success/error/info feedback. Active route highlighting in navbar with visual indicators.'
+    },
+    {
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 11:00 AM',
       title: 'UI polish & design system',
       description: 'Branded login/signup with split-screen gradient hero, CSS design tokens, priority pills, loading skeletons, filter bar card, project stat strip, activity timeline, and comment avatars.'
     },
     {
-      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
+      type: 'infra', tag: 'Infra', date: 'Mar 11, 2026 \u00b7 10:15 AM',
+      title: 'Docker containerization & seed data',
+      description: 'One-command startup with docker compose. Auto-seeded database with 3 users, 2 projects, 14 issues, and 5 tags. Port 4200 by default.'
+    },
+    {
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 9:00 AM',
       title: 'Delete & rename UI, role-based access',
       description: 'Delete/rename for projects and issues, ADMIN-only project deletion, cascade delete, tag API, and project selector on issue create.'
     },
     {
-      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 7:30 AM',
       title: 'Public About page',
       description: 'Public /about route with feature overview, changelog timeline, API reference table, and quick start guide.'
     },
     {
-      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026',
+      type: 'feature', tag: 'Feature', date: 'Mar 11, 2026 \u00b7 6:00 AM',
       title: 'Initial MVP release',
       description: 'Full-stack issue tracker with Angular 20, Spring Boot 3.5, PostgreSQL 16, JWT auth, WebSocket, filters, comments, activity log, and Docker compose.'
     },

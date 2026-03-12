@@ -14,7 +14,7 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
   standalone: true,
   imports: [CommonModule, RouterLink, FormsModule, DragDropModule],
   template: `
-    <div class="container">
+    <div class="container page-animate">
       @if (project) {
         <div class="project-header">
           <a routerLink="/projects" class="back-link">← Back to Projects</a>
@@ -146,7 +146,7 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
     .title-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0 0.25rem; }
     .title-row h2 { margin: 0; }
     .rename-form { display: flex; gap: 0.5rem; align-items: center; margin: 0.5rem 0 0.25rem; }
-    .rename-form input { padding: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 1.2rem; }
+    .rename-form input { padding: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 1.2rem; background: var(--input-bg); color: var(--text); }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
     .btn-danger { background: var(--danger); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; }
     .meta { color: var(--text-muted); font-size: 0.9rem; }
@@ -183,7 +183,7 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
     }
     .view-toggle button:first-child { border-right: 1px solid var(--border); }
     .view-toggle button.active { background: var(--primary); color: #fff; }
-    .view-toggle button:hover:not(.active) { background: #f0f0f0; }
+    .view-toggle button:hover:not(.active) { background: var(--surface-hover); }
 
     /* List view */
     .issue-list { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -229,7 +229,7 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
       background: rgba(0,0,0,0.08); padding: 0.1rem 0.45rem; border-radius: 10px; font-size: 0.75rem;
     }
     .column-body {
-      flex: 1; background: #f4f5f7; border: 1px solid var(--border); border-top: none;
+      flex: 1; background: var(--surface-hover); border: 1px solid var(--border); border-top: none;
       border-radius: 0 0 var(--radius-md) var(--radius-md);
       padding: 0.5rem; min-height: 200px; display: flex; flex-direction: column; gap: 0.5rem;
     }
@@ -272,7 +272,7 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 
     .btn-primary { padding: 0.5rem 1rem; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { padding: 0.5rem 1rem; background: #eee; border: none; border-radius: var(--radius-sm); cursor: pointer; }
+    .btn-secondary { padding: 0.5rem 1rem; background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
   `]
 })
 export class ProjectDetailComponent implements OnInit {
