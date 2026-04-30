@@ -1,0 +1,42 @@
+micronaut:
+  application:
+    name: notification-service
+  server:
+    port: 8090
+  metrics:
+    enabled: true
+    export:
+      prometheus:
+        enabled: true
+        step: PT10S
+        descriptions: true
+
+endpoints:
+  prometheus:
+    sensitive: false
+  health:
+    enabled: true
+    sensitive: false
+
+kafka:
+  bootstrap:
+    servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+  consumers:
+    default:
+      auto.offset.reset: earliest
+      key.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  producers:
+    default:
+      key.serializer: org.apache.kafka.common.serialization.StringSerializer
+      value.serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+
+app:
+  topics:
+    issues: ${ISSUE_EVENTS_TOPIC:issue-events}
+    alerts: ${ISSUE_ALERTS_TOPIC:issue-alerts}
+  sla:
+    # Critical issues breach SLA on creation if unassigned.
+    # High issues breach if unassigned at creation OR open > 24h.
+    high-open-hours: 24
