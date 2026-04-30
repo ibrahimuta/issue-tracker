@@ -20,13 +20,25 @@ Open **http://localhost:4200** and log in:
 
 ## Tech Stack
 
-| Layer     | Technology                           |
-|-----------|--------------------------------------|
-| Frontend  | Angular 20, TypeScript, STOMP.js     |
-| Backend   | Spring Boot 3.5 (Spring 6), Java 17  |
-| Database  | PostgreSQL 16                        |
-| Real-time | WebSocket (STOMP over SockJS)        |
-| Container | Docker + docker-compose              |
+| Layer                | Technology                                                  |
+|----------------------|-------------------------------------------------------------|
+| Frontend             | Angular 20, TypeScript, STOMP.js                            |
+| Backend              | Spring Boot 3.5 (Spring 6), Java 17                         |
+| Notification service | **Kotlin + Micronaut 4** (sibling microservice — see below) |
+| Messaging            | Apache Kafka (KRaft mode, single-node for dev)              |
+| Database             | PostgreSQL 16                                               |
+| Real-time UI         | WebSocket (STOMP over SockJS)                               |
+| Container            | Docker + docker-compose                                     |
+
+### Microservices in this repo
+
+```
+backend/                Spring Boot — synchronous CRUD, JPA, JWT, WebSocket UI
+notification-service/   Kotlin + Micronaut — async SLA breach detection over Kafka
+frontend/               Angular 20 — UI for the above
+```
+
+The **`notification-service`** consumes issue lifecycle events the Spring Boot backend publishes to a Kafka `issue-events` topic, evaluates them against SLA rules (CRITICAL unassigned, HIGH unassigned at creation, HIGH open > 24h), and publishes `IssueAlert` records to an `issue-alerts` topic. Built as a deliberate side-by-side Spring Boot vs Micronaut comparison in one repo — see [notification-service/README.md](notification-service/README.md) for the architecture diagram, framework comparison table, and SLA rule details.
 
 ## What's Included
 
@@ -36,6 +48,7 @@ Open **http://localhost:4200** and log in:
 - **Comments** — Threaded comments per issue with real-time updates
 - **Activity log** — Field-level change tracking (who changed what, old/new values)
 - **Real-time** — WebSocket broadcasting on issue/comment changes (no refresh needed)
+- **Event-driven** — Kafka `issue-events` topic populated on every issue create/update; consumed by the Micronaut notification-service for SLA evaluation
 - **Dashboard** — Stats overview with donut/bar charts, recent issues, assigned-to-you panel
 - **Dark mode** — System-aware theme toggle with smooth transitions, persisted in localStorage
 - **UI** — Branded auth pages, priority pills, stat strips, loading skeletons, toast notifications, page transitions, micro-animations
@@ -104,13 +117,14 @@ See the in-app **[About page](http://localhost:4200/about)** for the full change
 
 - OAuth integration (Google/GitHub)
 - File attachments on issues (S3)
-- Email notifications on assignment/status changes
+- ~~Email notifications on assignment/status changes~~ → became the [Micronaut notification-service](notification-service/) (consumes Kafka `issue-events`, emits SLA breach alerts)
 - Full-text search with PostgreSQL tsvector + GIN
 - Flyway migrations instead of ddl-auto
-- Testcontainers for integration tests
+- Testcontainers for integration tests (Spring Boot side + the Kafka wiring on the Micronaut side)
 - E2E tests with Playwright
 - CI/CD pipeline with GitHub Actions
 - Rate limiting and input sanitization
+- Schema registry + Avro for the Kafka events
 
 ## Local Development (Without Docker)
 
