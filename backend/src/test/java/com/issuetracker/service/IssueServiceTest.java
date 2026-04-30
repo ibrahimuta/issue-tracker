@@ -2,6 +2,7 @@ package com.issuetracker.service;
 
 import com.issuetracker.dto.IssueDto;
 import com.issuetracker.dto.IssueRequest;
+import com.issuetracker.event.IssueEventPublisher;
 import com.issuetracker.model.*;
 import com.issuetracker.repository.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +33,7 @@ class IssueServiceTest {
     @Mock private TagRepository tagRepository;
     @Mock private ActivityLogRepository activityLogRepository;
     @Mock private SimpMessagingTemplate messagingTemplate;
+    @Mock private IssueEventPublisher eventPublisher;
 
     @InjectMocks
     private IssueService issueService;

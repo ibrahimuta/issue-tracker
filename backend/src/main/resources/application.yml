@@ -18,7 +18,18 @@ spring:
 server:
   port: 8080
 
+spring.kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+  producer:
+    key-serializer: org.apache.kafka.common.serialization.StringSerializer
+    value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    properties:
+      spring.json.add.type.headers: false
+
 app:
   jwt:
     secret: ${JWT_SECRET:super-secret-key-for-dev-only-change-in-production-min-32-chars!!}
     expiration-ms: 86400000
+  events:
+    topic: issue-events
+    enabled: ${EVENTS_ENABLED:true}

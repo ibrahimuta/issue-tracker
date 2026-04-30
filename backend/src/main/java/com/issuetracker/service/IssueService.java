@@ -2,6 +2,8 @@ package com.issuetracker.service;
 
 import com.issuetracker.dto.IssueDto;
 import com.issuetracker.dto.IssueRequest;
+import com.issuetracker.event.IssueEvent;
+import com.issuetracker.event.IssueEventPublisher;
 import com.issuetracker.model.*;
 import com.issuetracker.repository.*;
 import org.springframework.data.domain.Page;
@@ -24,17 +26,20 @@ public class IssueService {
     private final TagRepository tagRepository;
     private final ActivityLogRepository activityLogRepository;
     private final SimpMessagingTemplate messagingTemplate;
+    private final IssueEventPublisher eventPublisher;
 
     public IssueService(IssueRepository issueRepository, ProjectRepository projectRepository,
                         UserRepository userRepository, TagRepository tagRepository,
                         ActivityLogRepository activityLogRepository,
-                        SimpMessagingTemplate messagingTemplate) {
+                        SimpMessagingTemplate messagingTemplate,
+                        IssueEventPublisher eventPublisher) {
         this.issueRepository = issueRepository;
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.tagRepository = tagRepository;
         this.activityLogRepository = activityLogRepository;
         this.messagingTemplate = messagingTemplate;
+        this.eventPublisher = eventPublisher;
     }
 
     public Page<IssueDto> findWithFilters(Long projectId, String status, String priority,
@@ -75,6 +80,7 @@ public class IssueService {
 
         IssueDto dto = IssueDto.from(issue);
         messagingTemplate.convertAndSend("/topic/projects/" + project.getId() + "/issues", dto);
+        eventPublisher.publish(IssueEvent.created(dto));
         return dto;
     }
 
@@ -124,6 +130,7 @@ public class IssueService {
         IssueDto dto = IssueDto.from(issue);
         messagingTemplate.convertAndSend("/topic/issues/" + id, dto);
         messagingTemplate.convertAndSend("/topic/projects/" + issue.getProject().getId() + "/issues", dto);
+        eventPublisher.publish(IssueEvent.updated(dto));
         return dto;
     }
 
