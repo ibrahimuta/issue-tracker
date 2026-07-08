@@ -81,6 +81,41 @@ class AuthControllerIntegrationTest {
     }
 
     @Test
+    void signup_thenLogin_isCaseInsensitive() throws Exception {
+        // Account first created with mixed case (e.g. mobile auto-capitalize)
+        SignupRequest signup = new SignupRequest("Marwa@Gmail.com", "password123", "Marwa");
+        mockMvc.perform(post("/api/auth/signup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(signup)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.email").value("marwa@gmail.com"));
+
+        // Login with all-lowercase still resolves to the same account
+        LoginRequest login = new LoginRequest("marwa@gmail.com", "password123");
+        mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(login)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.user.email").value("marwa@gmail.com"));
+    }
+
+    @Test
+    void signup_duplicateEmailDifferentCase_returns400() throws Exception {
+        mockMvc.perform(post("/api/auth/signup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SignupRequest("user@test.com", "password123", "User"))))
+                .andExpect(status().isOk());
+
+        // Re-registering with different casing must not create a duplicate/stale row
+        mockMvc.perform(post("/api/auth/signup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SignupRequest("USER@test.com", "password123", "User"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Email already in use"));
+    }
+
+    @Test
     void signup_invalidEmail_returns400() throws Exception {
         SignupRequest signup = new SignupRequest("not-an-email", "password123", "User");
 

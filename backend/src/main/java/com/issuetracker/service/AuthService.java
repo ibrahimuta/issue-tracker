@@ -7,6 +7,8 @@ import com.issuetracker.security.JwtTokenProvider;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Locale;
+
 @Service
 public class AuthService {
 
@@ -21,22 +23,34 @@ public class AuthService {
     }
 
     public AuthResponse signup(SignupRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        String email = normalizeEmail(request.email());
+        if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Email already in use");
         }
-        User user = new User(request.email(), passwordEncoder.encode(request.password()), request.displayName());
+        User user = new User(email, passwordEncoder.encode(request.password()), request.displayName());
         user = userRepository.save(user);
         String token = tokenProvider.generateToken(user.getId(), user.getEmail());
         return new AuthResponse(token, UserDto.from(user));
     }
 
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.email())
+        String email = normalizeEmail(request.email());
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Invalid credentials");
         }
         String token = tokenProvider.generateToken(user.getId(), user.getEmail());
         return new AuthResponse(token, UserDto.from(user));
+    }
+
+    /**
+     * Normalize an email so signup and login resolve to the same account regardless of
+     * surrounding whitespace or letter casing. Without this, a user who registered as
+     * "Marwa@Gmail.com" could not log in as "marwa@gmail.com", and re-registering could
+     * create a duplicate row that collides with the case-sensitive unique constraint.
+     */
+    private static String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }

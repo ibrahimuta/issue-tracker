@@ -94,4 +94,40 @@ class AuthServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> authService.login(request));
     }
+
+    @Test
+    void signup_normalizesEmailCaseAndWhitespace() {
+        SignupRequest request = new SignupRequest("  Marwa@Gmail.COM ", "password123", "Marwa");
+
+        when(userRepository.existsByEmail("marwa@gmail.com")).thenReturn(false);
+        when(passwordEncoder.encode("password123")).thenReturn("encoded");
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+            User user = inv.getArgument(0);
+            user.setId(1L);
+            return user;
+        });
+        when(tokenProvider.generateToken(1L, "marwa@gmail.com")).thenReturn("jwt-token");
+
+        AuthResponse response = authService.signup(request);
+
+        assertEquals("marwa@gmail.com", response.user().email());
+        verify(userRepository).existsByEmail("marwa@gmail.com");
+    }
+
+    @Test
+    void login_normalizesEmailCaseAndWhitespace() {
+        LoginRequest request = new LoginRequest("  Marwa@Gmail.COM ", "password123");
+
+        User user = new User("marwa@gmail.com", "encoded", "Marwa");
+        user.setId(1L);
+
+        when(userRepository.findByEmail("marwa@gmail.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("password123", "encoded")).thenReturn(true);
+        when(tokenProvider.generateToken(1L, "marwa@gmail.com")).thenReturn("jwt-token");
+
+        AuthResponse response = authService.login(request);
+
+        assertEquals("jwt-token", response.token());
+        verify(userRepository).findByEmail("marwa@gmail.com");
+    }
 }
